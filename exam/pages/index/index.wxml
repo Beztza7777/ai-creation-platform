@@ -1,0 +1,16 @@
+<!--index.wxml-->
+<scroll-view class="scrollarea" scroll-y type="list" style="background: linear-gradient(rgba(29, 29, 29, 0.6),rgba(60, 57, 57, 0.4)), url({{background}}); background-size: 100% 100%;">
+  <view class="container">
+    <form bindsubmit="login" bindreset="reset">
+      <input type="text" name="username" placeholder="请输入用户名"
+      placeholder-class="placeholderStyle" bindblur="usernameBlur"/>
+      <view class="tip" style="color: {{usernameTipColor}};">{{usernameTip}}</view>
+      <input password="password" name="password" placeholder="请输入密码" placeholder-class="placeholderStyle" bindblur="passwordBlur"/>
+      <view class="tip"style="color: {{passwordTipColor}};">{{passwordTip}}</view>
+      <view class="btn_area">
+        <button type="primary" form-type="submit">登录</button>
+        <button type="primary" form-type="reset">重置</button>
+      </view>
+    </form>
+  </view>
+</scroll-view>
