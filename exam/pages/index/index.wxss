@@ -42,3 +42,14 @@ input[name="username"]{
   line-height: 80rpx;
   font-weight: bold;
 }
+.register_url{
+  color: #ffffff;
+  width: 260rpx;
+  height: 50rpx;
+  border-bottom: 1rpx solid #ffffff;
+  float: left;
+  margin-left: 60%;
+  margin-top: 100rpx;
+  text-align: center;
+  line-height: 50rpx;
+}

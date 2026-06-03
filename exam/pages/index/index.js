@@ -80,5 +80,11 @@ Page({
         passwordTip:""
       });
     }
+  },
+  register: function(){
+    console.log("register start...");
+    wx.navigateTo({
+      url: '/pages/register/register'
+    });
   }
 })

@@ -1,0 +1,37 @@
+/* pages/register/register.wxss */
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.container{
+  display: flex;
+  flex-direction: column;
+}
+input{
+  border: 5rpx solid #ffffff;
+  width: 500rpx;
+  height: 80rpx;
+  margin: 0 auto;
+  border-radius: 20rpx;
+  margin-top: 100rpx;
+  text-align: center;
+  color: #ffffff;
+}
+.placeholderStyle{
+  color: #ffffff;
+}
+.tip{
+  width: 90%;
+  height: 80rpx;
+  margin: 0 auto;
+  text-align: center;
+  line-height: 80rpx;
+  font-weight: bold;
+  font-size: 34rpx;
+}
