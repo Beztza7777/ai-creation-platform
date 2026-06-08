@@ -8,6 +8,10 @@
       <view class="tip"style="color: {{passwordTipColor}};">{{passwordTip}}</view>
       <input password="password" name="repassword" placeholder="请重复输入密码" placeholder-class="placeholderStyle" bindblur="repasswordBlur"/>
       <view class="tip" style="color: {{repasswordTipColor}};">{{repasswordTip}}</view>
+      <view class="btn_area">
+        <button type="primary" form-type="submit">注册</button>
+        <button type="primary" form-type="reset">重置</button>
+      </view>
     </form>
   </view>
 </scroll-view>

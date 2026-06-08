@@ -35,3 +35,8 @@ input{
   font-weight: bold;
   font-size: 34rpx;
 }
+.btn_area{
+  display: flex;
+  flex-direction: row;
+  margin-top: 200rpx;
+}

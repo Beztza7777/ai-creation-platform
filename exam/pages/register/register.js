@@ -9,18 +9,34 @@ Page({
     usernameTipColor: "",
     passwordTipColor: "",
     repasswordTipColor: "",
+    password:""
   },
   onShow: function(){
-    // this.setData({
-    //   background : background.image
-    // });
+    this.setData({
+      background : background.image
+    });
   },
-  register: function(){
-
+  register: function(e){
+    console.log("register start...");
+    console.log(e);
+    let username = e.detail.value.username;
+    let password = e.detail.value.password;
+    let repassword = e.detail.value.repassword;
+    let usernameFlag = this.checkUsername(username);
+    let passwordFlag = this.checkPassword(password);
+    let repasswordFlag = this.checkRepassword(password,repassword);
+    console.log(usernameFlag);
+    console.log(passwordFlag);
+    console.log(repasswordFlag);
+    if(!usernameFlag || !passwordFlag || !repasswordFlag){
+      return false;
+    }
+    
   },
   usernameBlur: function(e){
-    console.log(e.detail.value);
-    let username = e.detail.value;
+    this.checkUsername(e.detail.value);
+  },
+  checkUsername: function(username){
     let reg =/^[a-zA-Z0-9]\w{5,29}$/;
     let flag = reg.test(username);
     console.log(flag);
@@ -42,5 +58,63 @@ Page({
       usernameTip:"用户名格式正确",
       usernameTipColor:"green"
     })
+    return true;
+  },
+  passwordBlur: function(e){
+    this.checkPassword(e.detail.value);
+  },
+  checkPassword: function(password){
+    console.log(password);
+    this.setData({
+      password : password
+    });
+    let reg = /^(?=.*[a-zA-Z])(?=.*[0-9])[\S]{6,30}$/;
+    let flag = reg.test(password);
+    console.log(flag);
+    if(password === ""){
+      this.setData({
+        passwordTip: "密码不能为空",
+        passwordTipColor:"red"
+            });
+          return false;
+    }
+    if(!flag){
+      this.setData({
+        passwordTip: "密码由6-30位的英文、数字和特色字符组成",
+        passwordTipColor:"red"
+            });
+          return false;
+    }
+    this.setData({
+      passwordTip: "密码格式正确",
+      passwordTipColor:"green"
+          });
+      return true;
+  },
+  repasswordBlur: function(e){
+    this.checkRepassword(this.data.password, e.detail.value);
+  },
+  checkRepassword: function(password,repassword){
+    console.log(password);
+    console.log(repassword);
+    if(repassword ===""){
+      this.setData({
+        repasswordTip: "重复密码不能为空",
+        repasswordTipColor:"red"
+            });
+        return false;
+    }
+    if(password !== repassword){
+      this.setData({
+        repasswordTip: "两次输入密码不一致",
+        repasswordTipColor:"red"
+            });
+        return false;
+    }
+    this.setData({
+      repasswordTip: "两次输入密码一致",
+      repasswordTipColor:"green"
+          });
+          return true;
   }
 })
