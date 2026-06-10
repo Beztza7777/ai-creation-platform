@@ -31,7 +31,42 @@ Page({
     if(!usernameFlag || !passwordFlag || !repasswordFlag){
       return false;
     }
-    
+    console.log("可以注册");
+    wx.request({
+      url: "http://localhost:3000/register?",
+      method: "GET",
+      data:{
+        username: username,
+        password: password,
+      },
+      success: function(res){
+        if(res.data.success){
+          wx.showToast({
+            title:"注册成功",
+            icon:"none",
+            duration:3000
+          });
+          setTimeout (() => {
+            wx.navigateBack({
+              delta:1
+            });
+          },3000);
+        }else{
+          wx.showToast({
+            title:"注册失败",
+            icon:"none",
+            duration: 3000
+          });
+        }
+      },
+      fail: function(){
+        wx.showToast({
+          title: "服务器连接失败",
+          icon: "none",
+          duration: 3000
+        })
+      }
+    });
   },
   usernameBlur: function(e){
     this.checkUsername(e.detail.value);
