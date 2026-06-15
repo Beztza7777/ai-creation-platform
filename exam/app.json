@@ -1,8 +1,24 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/register/register"
+    "pages/register/register",
+    "pages/home/home",
+    "pages/my/my"
   ],
+  "tabBar": {
+    "color": "#000000",
+    "selectedColor": "#333333",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/my/my",
+        "text": "我的"
+      }
+    ]
+  },
   "window": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "用户登录",

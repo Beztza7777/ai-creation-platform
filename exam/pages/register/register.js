@@ -9,7 +9,8 @@ Page({
     usernameTipColor: "",
     passwordTipColor: "",
     repasswordTipColor: "",
-    password:""
+    password:"",
+    usernameRepeat: false
   },
   onShow: function(){
     this.setData({
@@ -28,6 +29,13 @@ Page({
     console.log(usernameFlag);
     console.log(passwordFlag);
     console.log(repasswordFlag);
+    if(this.data.usernameRepeat){
+      this.setData({
+        usernameTip:"用户名已存在",
+        usernameTipColor:"red"
+      });
+      return false;
+    }
     if(!usernameFlag || !passwordFlag || !repasswordFlag){
       return false;
     }
@@ -69,7 +77,11 @@ Page({
     });
   },
   usernameBlur: function(e){
-    this.checkUsername(e.detail.value);
+    let username = e.detail.value;
+    if(this.checkUsername(username)){
+      this.checkUsernameRepeat(username);
+    }
+    // this.checkUsername(e.detail.value);
   },
   checkUsername: function(username){
     let reg =/^[a-zA-Z0-9]\w{5,29}$/;
@@ -94,6 +106,38 @@ Page({
       usernameTipColor:"green"
     })
     return true;
+  },
+  checkUsernameRepeat: function(username){
+    console.log("checkUsernameRepeat start ...");
+    let that = this;
+    wx.request({
+      url:"http://localhost:3000/checkUsername",
+      data:{
+        username: username
+      },
+      success: function(res){
+        if(res.data.success){
+          that.setData({
+          usernameTip:res.data.message,
+          usernameTipColor:"green",
+          usernameRepeat: false
+        });
+        }else{
+          that.setData({
+          usernameTip:res.data.message,
+          usernameTipColor:"red",
+          usernameRepeat: true
+        });
+        }
+      },
+      fail: function(){
+        this.setData({
+          usernameTip:"服务器连接失败",
+          usernameTipColor:"red",
+          usernameRepeat: true
+        })
+      },
+    });
   },
   passwordBlur: function(e){
     this.checkPassword(e.detail.value);

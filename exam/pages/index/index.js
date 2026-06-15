@@ -51,6 +51,9 @@ Page({
           message: res.data.message
 
         });
+        wx.switchTab({
+          url:"/pages/home/home"
+        });
         console.log(that.data.message);
       }
     });
