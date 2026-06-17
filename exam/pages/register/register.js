@@ -34,14 +34,14 @@ Page({
         usernameTip:"用户名已存在",
         usernameTipColor:"red"
       });
-      return false;
+      return;
     }
     if(!usernameFlag || !passwordFlag || !repasswordFlag){
-      return false;
+      return;
     }
     console.log("可以注册");
     wx.request({
-      url: "http://localhost:3000/register?",
+      url: "http://127.0.0.1:3000/register",
       method: "GET",
       data:{
         username: username,
@@ -81,7 +81,6 @@ Page({
     if(this.checkUsername(username)){
       this.checkUsernameRepeat(username);
     }
-    // this.checkUsername(e.detail.value);
   },
   checkUsername: function(username){
     let reg =/^[a-zA-Z0-9]\w{5,29}$/;
@@ -111,7 +110,7 @@ Page({
     console.log("checkUsernameRepeat start ...");
     let that = this;
     wx.request({
-      url:"http://localhost:3000/checkUsername",
+      url:"http://127.0.0.1:3000/checkUsername",
       data:{
         username: username
       },
@@ -131,7 +130,7 @@ Page({
         }
       },
       fail: function(){
-        this.setData({
+        that.setData({
           usernameTip:"服务器连接失败",
           usernameTipColor:"red",
           usernameRepeat: true

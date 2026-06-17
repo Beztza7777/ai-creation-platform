@@ -1,0 +1,16 @@
+<!-- exam/pages/chat-history/chat-history.wxml -->
+<view class="page">
+    <view class="empty" wx:if="{{conversations.length === 0}}">
+        <text>暂无对话记录</text>
+    </view>
+    <view class="conv-item" wx:for="{{conversations}}" wx:key="conversation_id"
+          data-id="{{item.conversation_id}}" bindtap="viewChat">
+        <view class="conv-left">
+            <text class="conv-title">{{item.title || '新对话'}}</text>
+            <text class="conv-meta">{{item.msg_count}} 条消息</text>
+        </view>
+        <view class="conv-right">
+            <text class="conv-time">{{item.last_time}}</text>
+        </view>
+    </view>
+</view>

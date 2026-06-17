@@ -1,0 +1,209 @@
+<!-- exam/pages/create/create.wxml -->
+<view class="page">
+    <view class="tab-bar">
+        <view class="tab-item {{tabIndex === index ? 'active' : ''}}"
+              wx:for="{{tabs}}" wx:key="index"
+              data-index="{{index}}"
+              bindtap="switchTab">
+            {{item}}
+        </view>
+    </view>
+
+    <!-- 文案生成面板 -->
+    <view class="panel" wx:if="{{tabIndex === 0}}">
+        <view class="style-row">
+            <text class="label">文案类型：</text>
+            <view class="style-tags">
+                <view class="tag {{styleIndex === index ? 'tag-active' : ''}}"
+                      wx:for="{{styles}}" wx:key="index"
+                      data-index="{{index}}"
+                      bindtap="selectStyle">
+                    {{item}}
+                </view>
+            </view>
+        </view>
+
+        <view class="input-area">
+            <text class="label">主题/关键词：</text>
+            <textarea placeholder="输入你想写的主题或关键词..."
+                      value="{{copyPrompt}}"
+                      bindinput="onCopyInput"
+                      class="textarea" />
+        </view>
+
+        <button class="gen-btn" bindtap="generateCopy"
+                loading="{{copyLoading}}" disabled="{{copyLoading}}">
+            {{copyLoading ? '生成中...' : '✨ 生成文案'}}
+        </button>
+
+        <view class="result" wx:if="{{copyResult}}">
+            <text class="result-title">生成结果</text>
+            <view class="result-content">
+                <text class="result-text">{{copyResult}}</text>
+            </view>
+            <view class="result-actions">
+                <button class="action-btn" bindtap="copyText">📋 复制</button>
+                <button class="action-btn" bindtap="saveCopy">💾 保存</button>
+                <button class="action-btn" bindtap="favCopy">⭐ 收藏</button>
+            </view>
+        </view>
+    </view>
+
+    <!-- 图片生成面板 -->
+    <view class="panel" wx:if="{{tabIndex === 1}}">
+        <!-- 引擎选择 -->
+        <view class="style-row">
+            <text class="label">引擎：</text>
+            <view class="style-tags">
+                <view class="tag {{engine === item.key ? 'tag-active' : ''}}"
+                      wx:for="{{engines}}" wx:key="key"
+                      data-key="{{item.key}}"
+                      bindtap="selectEngine">
+                    {{item.label}}
+                </view>
+            </view>
+        </view>
+
+        <!-- 云端模型选择 -->
+        <view class="style-row" wx:if="{{engine === 'cloud' && cloudModels.length > 0}}">
+            <text class="label">模型：</text>
+            <scroll-view class="style-scroll" scroll-x>
+                <view class="tag {{cloudModel === item.key ? 'tag-active' : ''}} {{item.recommended ? 'tag-recommended' : ''}}"
+                      wx:for="{{cloudModels}}" wx:key="key"
+                      data-key="{{item.key}}"
+                      bindtap="selectCloudModel">
+                    {{item.label}}
+                </view>
+            </scroll-view>
+            <text class="hint" wx:if="{{!cloudModel}}">未选则自动推荐最佳模型</text>
+        </view>
+
+        <!-- 风格预设 -->
+        <view class="style-row">
+            <text class="label">风格：</text>
+            <scroll-view class="style-scroll" scroll-x>
+                <view class="tag {{imgStyle === item.key ? 'tag-active' : ''}}"
+                      wx:for="{{imgStyles}}" wx:key="key"
+                      data-key="{{item.key}}"
+                      bindtap="selectImgStyle">
+                    {{item.label}}
+                </view>
+            </scroll-view>
+        </view>
+
+        <!-- 智能增强 + 生成数量 -->
+        <view class="options-row">
+            <view class="option-item">
+                <text class="label">智能增强：</text>
+                <switch checked="{{enhanceEnabled}}" bindchange="toggleEnhance" color="#6366f1" />
+            </view>
+            <view class="option-item">
+                <text class="label">数量：</text>
+                <view class="count-tags">
+                    <view class="tag {{imgCount === item ? 'tag-active' : ''}}"
+                          wx:for="{{[1,2,3,4]}}" wx:key="*this"
+                          data-count="{{item}}"
+                          bindtap="selectImgCount">
+                        {{item}}张
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <!-- 快捷工具栏 -->
+        <view class="toolbar-row">
+            <button class="tool-btn" bindtap="togglePromptLib">
+                💡 灵感模板
+            </button>
+            <button class="tool-btn" bindtap="toggleRefSearch">
+                🔍 参考图
+            </button>
+        </view>
+
+        <!-- 提示词模板面板 -->
+        <view class="prompt-lib" wx:if="{{showPromptLib}}">
+            <view class="prompt-lib-header">
+                <text class="prompt-lib-title">💡 热门提示词模板</text>
+                <text class="prompt-lib-close" bindtap="togglePromptLib">✕</text>
+            </view>
+            <view wx:if="{{promptCategories.length === 0}}" class="prompt-loading">加载中...</view>
+            <view wx:else>
+                <view class="prompt-cat" wx:for="{{promptCategories}}" wx:key="category">
+                    <view class="prompt-cat-header" data-cat="{{item.category}}" bindtap="togglePromptCat">
+                        <text>{{item.icon}} {{item.category}}（{{item.count}}个）</text>
+                        <text class="arrow">{{activePromptCat === item.category ? '▼' : '▶'}}</text>
+                    </view>
+                    <view class="prompt-list" wx:if="{{activePromptCat === item.category}}">
+                        <view class="prompt-item" wx:for="{{item.prompts}}" wx:key="label" wx:for-item="p"
+                              data-text="{{p.text}}" data-negative="{{p.negative}}" data-style="{{p.style}}"
+                              bindtap="applyPrompt">
+                            <text class="prompt-label">{{p.label}}</text>
+                            <text class="prompt-preview">{{p.text}}</text>
+                        </view>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <!-- 参考图搜索面板 -->
+        <view class="ref-search" wx:if="{{showRefSearch}}">
+            <view class="ref-search-header">
+                <text class="ref-search-title">🔍 搜索参考图</text>
+                <text class="ref-search-close" bindtap="toggleRefSearch">✕</text>
+            </view>
+            <view class="ref-search-bar">
+                <input placeholder="输入关键词搜索参考图..."
+                       value="{{refQuery}}"
+                       bindinput="onRefQueryInput"
+                       confirm-type="search"
+                       bindconfirm="searchRefImages"
+                       class="ref-input" />
+                <button class="ref-search-btn" bindtap="searchRefImages" loading="{{refLoading}}">搜索</button>
+            </view>
+            <text class="hint" wx:if="{{refResults.length === 0 && !refLoading}}">
+                需要配置 UNSPLASH_ACCESS_KEY 后才能使用参考图搜索功能
+            </text>
+            <view class="ref-grid" wx:if="{{refResults.length > 0}}">
+                <view class="ref-item" wx:for="{{refResults}}" wx:key="id"
+                      data-item="{{item}}" bindtap="selectRefImage">
+                    <image src="{{item.thumb}}" mode="aspectFill" class="ref-thumb" />
+                    <text class="ref-photographer">📷 {{item.photographer}}</text>
+                </view>
+            </view>
+        </view>
+
+        <view class="input-area">
+            <text class="label">图片描述词：</text>
+            <textarea placeholder="用文字描述你想生成的画面..."
+                      value="{{imgPrompt}}"
+                      bindinput="onImgPromptInput"
+                      class="textarea" />
+        </view>
+
+        <view class="input-area">
+            <text class="label">负面描述词（可选）：</text>
+            <textarea placeholder="不想出现的内容（AI 会自动补充）..."
+                      value="{{imgNegative}}"
+                      bindinput="onImgNegativeInput"
+                      class="textarea small" />
+        </view>
+
+        <button class="gen-btn" bindtap="generateImage"
+                loading="{{imgLoading}}" disabled="{{imgLoading}}">
+            {{imgLoading ? 'AI 正在生成中...' : (engine === 'cloud' ? '☁️ 云端生成' : '🎨 生成图片')}}
+        </button>
+
+        <!-- 多图展示 -->
+        <view class="result" wx:if="{{imgResults.length > 0}}">
+            <view class="img-grid">
+                <view class="img-item" wx:for="{{imgResults}}" wx:key="index">
+                    <image src="{{item.localPath}}" mode="widthFix" class="result-img" />
+                    <view class="img-item-actions">
+                        <button class="action-btn small" bindtap="saveImage" data-index="{{index}}">📥</button>
+                        <button class="action-btn small" bindtap="favImage" data-index="{{index}}">⭐</button>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+</view>

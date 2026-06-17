@@ -1,1 +1,81 @@
-/* pages/my/my.wxss */
+/* exam/pages/my/my.wxss */
+.page {
+    padding: 20rpx;
+    background: #f5f5f5;
+    min-height: 100vh;
+}
+
+.user-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20rpx;
+    padding: 40rpx;
+    margin-bottom: 30rpx;
+    color: #fff;
+}
+.avatar {
+    font-size: 80rpx;
+    margin-bottom: 16rpx;
+}
+.username {
+    font-size: 32rpx;
+    font-weight: bold;
+}
+
+.stats-row {
+    display: flex;
+    background: #fff;
+    border-radius: 16rpx;
+    padding: 30rpx 20rpx;
+    margin-bottom: 30rpx;
+}
+.stat-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.stat-num {
+    font-size: 40rpx;
+    font-weight: bold;
+    color: #667eea;
+}
+.stat-label {
+    font-size: 24rpx;
+    color: #999;
+    margin-top: 8rpx;
+}
+
+.menu-list {
+    background: #fff;
+    border-radius: 16rpx;
+    margin-bottom: 30rpx;
+}
+.menu-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30rpx;
+    font-size: 28rpx;
+    border-bottom: 1rpx solid #f5f5f5;
+}
+.menu-item:last-child {
+    border-bottom: none;
+}
+.arrow {
+    font-size: 36rpx;
+    color: #ccc;
+}
+
+.logout-btn {
+    width: 100%;
+    background: #fff;
+    color: #ff4444;
+    border-radius: 16rpx;
+    font-size: 28rpx;
+    padding: 24rpx 0;
+    margin-top: 40rpx;
+    border: none;
+}

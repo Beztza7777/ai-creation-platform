@@ -19,26 +19,26 @@ Page({
     let username = e.detail.value.username;
     let password = e.detail.value.password;
     let that = this;
+
+    // 清空上次提示
+    this.setData({ usernameTip: "", passwordTip: "" });
+
+    // 前端非空校验
     if(username==""){
       this.setData({
         usernameTip:"请输入用户名",
         usernameTipColor: "red"
       });
-    }else{
-      this.setData({
-        usernameTip:""
-      });
+      return;
     }
     if(password==""){
       this.setData({
         passwordTip:"请输入密码",
         passwordTipColor: "red"
       });
-    }else{
-      this.setData({
-        passwordTip:""
-      });
+      return;
     }
+
     wx.request({
       url:"http://127.0.0.1:3000/login",
       method:"GET",
@@ -47,14 +47,27 @@ Page({
         password: password
       },
       success: function(res){
-        that.setData({
-          message: res.data.message
-
+        if(res.data.success){
+          // 存储用户信息
+          wx.setStorageSync('user', {
+            id: res.data.data.id,
+            username: res.data.data.username
+          });
+          wx.switchTab({
+            url:"/pages/home/home"
+          });
+        }else{
+          wx.showToast({
+            title: res.data.message,
+            icon: "none"
+          });
+        }
+      },
+      fail: function(){
+        wx.showToast({
+          title: "服务器连接失败",
+          icon: "none"
         });
-        wx.switchTab({
-          url:"/pages/home/home"
-        });
-        console.log(that.data.message);
       }
     });
   },

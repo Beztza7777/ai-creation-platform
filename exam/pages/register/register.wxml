@@ -1,7 +1,7 @@
 <!--pages/register/register.wxml-->
 <scroll-view class="scrollarea" scroll-y type="list" style="background: linear-gradient(rgba(29, 29, 29, 0.6),rgba(60, 57, 57, 0.4)), url({{background}}); background-size: 100% 100%;">
   <view class="container">
-    <form bindsubmit="register" bindreset="reset">
+    <form bindsubmit="register">
       <input type="text" name="username" placeholder="请输入用户名"placeholder-class="placeholderStyle" bindblur="usernameBlur"/>
       <view class="tip" style="color: {{usernameTipColor}};">{{usernameTip}}</view>
       <input password="password" name="password" placeholder="请输入密码" placeholder-class="placeholderStyle" bindblur="passwordBlur"/>

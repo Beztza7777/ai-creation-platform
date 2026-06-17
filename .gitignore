@@ -1,1 +1,3 @@
-server/node_moudules
+server/node_modules
+.env"server/public/sd_images/" 
+"*.txt" 

@@ -1,31 +1,40 @@
 {
-  "pages": [
-    "pages/index/index",
-    "pages/register/register",
-    "pages/home/home",
-    "pages/my/my"
-  ],
-  "tabBar": {
-    "color": "#000000",
-    "selectedColor": "#333333",
-    "list": [
-      {
-        "pagePath": "pages/home/home",
-        "text": "首页"
-      },
-      {
-        "pagePath": "pages/my/my",
-        "text": "我的"
-      }
-    ]
-  },
-  "window": {
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "用户登录",
-    "navigationBarBackgroundColor": "#ffffff"
-  },
-  "style": "v2",
-  "componentFramework": "glass-easel",
-  "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+    "pages": [
+        "pages/index/index",
+        "pages/register/register",
+        "pages/home/home",
+        "pages/create/create",
+        "pages/my/my",
+        "pages/chat/chat",
+        "pages/works/works",
+        "pages/favorites/favorites",
+        "pages/chat-history/chat-history"
+    ],
+    "tabBar": {
+        "color": "#000000",
+        "selectedColor": "#667eea",
+        "list": [
+            {
+                "pagePath": "pages/home/home",
+                "text": "首页"
+            },
+            {
+                "pagePath": "pages/create/create",
+                "text": "创作"
+            },
+            {
+                "pagePath": "pages/my/my",
+                "text": "我的"
+            }
+        ]
+    },
+    "window": {
+        "navigationBarTextStyle": "black",
+        "navigationBarTitleText": "AI 创作",
+        "navigationBarBackgroundColor": "#ffffff"
+    },
+    "style": "v2",
+    "componentFramework": "glass-easel",
+    "sitemapLocation": "sitemap.json",
+    "lazyCodeLoading": "requiredComponents"
 }

@@ -1,2 +1,52 @@
-<!--pages/home/home.wxml-->
-<text>pages/home/home.wxml</text>
+<!-- exam/pages/home/home.wxml -->
+<scroll-view class="page" scroll-y>
+    <!-- 每日推荐卡片 -->
+    <view class="daily-card">
+        <view class="daily-header">
+            <text class="daily-title">📅 每日推荐</text>
+            <text class="daily-refresh" bindtap="refreshDaily">🔄 换一句</text>
+        </view>
+        <view class="daily-content">
+            <text class="daily-text">{{dailyText}}</text>
+            <text class="daily-desc">{{dailyDesc}}</text>
+        </view>
+    </view>
+
+    <!-- 快捷入口 -->
+    <view class="quick-entries">
+        <view class="entry-item" bindtap="goToCreate">
+            <text class="entry-icon">✍️</text>
+            <text class="entry-label">文案生成</text>
+        </view>
+        <view class="entry-item" bindtap="goToCreate">
+            <text class="entry-icon">🎨</text>
+            <text class="entry-label">图片生成</text>
+        </view>
+        <view class="entry-item" bindtap="goToChat">
+            <text class="entry-icon">💬</text>
+            <text class="entry-label">AI 聊天</text>
+        </view>
+        <view class="entry-item" bindtap="goToWorks">
+            <text class="entry-icon">📂</text>
+            <text class="entry-label">我的作品</text>
+        </view>
+    </view>
+
+    <!-- 最近作品 -->
+    <view class="recent-section" wx:if="{{recentWorks.length > 0}}">
+        <view class="section-header">
+            <text class="section-title">📝 最近作品</text>
+            <text class="section-more" bindtap="goToWorks">查看全部 →</text>
+        </view>
+        <view class="recent-list">
+            <view class="recent-item" wx:for="{{recentWorks}}" wx:key="id">
+                <image wx:if="{{item.type === 'image'}}" src="{{item.image_url}}" mode="aspectFill" class="recent-img" />
+                <text wx:else class="recent-preview">{{item.content}}</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="empty-works" wx:else>
+        <text class="empty-text">还没有作品，快去创作吧 ✨</text>
+    </view>
+</scroll-view>

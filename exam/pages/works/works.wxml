@@ -1,0 +1,39 @@
+<!-- exam/pages/works/works.wxml -->
+<view class="page">
+    <view class="tab-bar">
+        <view class="tab-item {{tabIndex === index ? 'active' : ''}}"
+              wx:for="{{tabs}}" wx:key="index"
+              data-index="{{index}}" bindtap="switchTab">
+            {{item}}
+        </view>
+    </view>
+
+    <view class="list" wx:if="{{tabIndex === 0}}">
+        <view class="empty" wx:if="{{copyList.length === 0}}">
+            <text>暂无文案作品</text>
+        </view>
+        <view class="card" wx:for="{{copyList}}" wx:key="id" data-item="{{item}}" bindtap="viewCopy">
+            <view class="card-header">
+                <text class="card-type">{{item.style}}</text>
+                <text class="card-time">{{item.created_at}}</text>
+            </view>
+            <text class="card-text">{{item.preview || item.content}}</text>
+            <view class="card-actions">
+                <text class="del-btn" data-id="{{item.id}}" catchtap="deleteCopy">删除</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="list" wx:if="{{tabIndex === 1}}">
+        <view class="empty" wx:if="{{imageList.length === 0}}">
+            <text>暂无图片作品</text>
+        </view>
+        <view class="card" wx:for="{{imageList}}" wx:key="id">
+            <image src="{{item.localPath}}" mode="widthFix" class="card-img" />
+            <text class="card-prompt">{{item.prompt}}</text>
+            <view class="card-actions">
+                <text class="del-btn" data-id="{{item.id}}" bindtap="deleteImage">删除</text>
+            </view>
+        </view>
+    </view>
+</view>
