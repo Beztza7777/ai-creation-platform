@@ -208,7 +208,10 @@ Page({
 
     // 引擎选择
     selectEngine(e) {
-        this.setData({ engine: e.currentTarget.dataset.key });
+        const engine = e.currentTarget.dataset.key;
+        // 切换引擎时重置数量（云端最多 2 张）
+        const imgCount = engine === 'cloud' && this.data.imgCount > 2 ? 1 : this.data.imgCount;
+        this.setData({ engine, imgCount });
     },
 
     // 云端模型选择

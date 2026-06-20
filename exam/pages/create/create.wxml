@@ -51,73 +51,118 @@
 
     <!-- 图片生成面板 -->
     <view class="panel" wx:if="{{tabIndex === 1}}">
-        <!-- 引擎选择 -->
-        <view class="style-row">
-            <text class="label">引擎：</text>
-            <view class="style-tags">
-                <view class="tag {{engine === item.key ? 'tag-active' : ''}}"
-                      wx:for="{{engines}}" wx:key="key"
-                      data-key="{{item.key}}"
-                      bindtap="selectEngine">
-                    {{item.label}}
-                </view>
+        <!-- 引擎子标签（醒目） -->
+        <view class="engine-tabs">
+            <view class="engine-tab {{engine === 'local' ? 'engine-active' : ''}}"
+                  data-key="local" bindtap="selectEngine">
+                🏠 本地 SD
+            </view>
+            <view class="engine-tab {{engine === 'cloud' ? 'engine-active' : ''}}"
+                  data-key="cloud" bindtap="selectEngine">
+                ☁️ 云端增强
             </view>
         </view>
 
-        <!-- 云端模型选择 -->
-        <view class="style-row" wx:if="{{engine === 'cloud' && cloudModels.length > 0}}">
-            <text class="label">模型：</text>
-            <scroll-view class="style-scroll" scroll-x>
-                <view class="tag {{cloudModel === item.key ? 'tag-active' : ''}} {{item.recommended ? 'tag-recommended' : ''}}"
-                      wx:for="{{cloudModels}}" wx:key="key"
-                      data-key="{{item.key}}"
-                      bindtap="selectCloudModel">
-                    {{item.label}}
-                </view>
-            </scroll-view>
-            <text class="hint" wx:if="{{!cloudModel}}">未选则自动推荐最佳模型</text>
-        </view>
+        <!-- ========== 本地 SD 专属控件 ========== -->
+        <block wx:if="{{engine === 'local'}}">
+            <view class="engine-hint">💡 使用本地 Stable Diffusion WebUI，需先启动 SD</view>
 
-        <!-- 风格预设 -->
-        <view class="style-row">
-            <text class="label">风格：</text>
-            <scroll-view class="style-scroll" scroll-x>
-                <view class="tag {{imgStyle === item.key ? 'tag-active' : ''}}"
-                      wx:for="{{imgStyles}}" wx:key="key"
-                      data-key="{{item.key}}"
-                      bindtap="selectImgStyle">
-                    {{item.label}}
-                </view>
-            </scroll-view>
-        </view>
-
-        <!-- 智能增强 + 生成数量 -->
-        <view class="options-row">
-            <view class="option-item">
-                <text class="label">智能增强：</text>
-                <switch checked="{{enhanceEnabled}}" bindchange="toggleEnhance" color="#6366f1" />
+            <view class="style-row">
+                <text class="label">风格：</text>
+                <scroll-view class="style-scroll" scroll-x>
+                    <view class="tag {{imgStyle === item.key ? 'tag-active' : ''}}"
+                          wx:for="{{imgStyles}}" wx:key="key"
+                          data-key="{{item.key}}" bindtap="selectImgStyle">{{item.label}}</view>
+                </scroll-view>
             </view>
-            <view class="option-item">
-                <text class="label">数量：</text>
-                <view class="count-tags">
-                    <view class="tag {{imgCount === item ? 'tag-active' : ''}}"
-                          wx:for="{{[1,2,3,4]}}" wx:key="*this"
-                          data-count="{{item}}"
-                          bindtap="selectImgCount">
-                        {{item}}张
+
+            <view class="options-row">
+                <view class="option-item">
+                    <text class="label">AI 增强：</text>
+                    <switch checked="{{enhanceEnabled}}" bindchange="toggleEnhance" color="#6366f1" />
+                </view>
+                <view class="option-item">
+                    <text class="label">数量：</text>
+                    <view class="count-tags">
+                        <view class="tag {{imgCount === item ? 'tag-active' : ''}}"
+                              wx:for="{{[1,2,3,4]}}" wx:key="*this"
+                              data-count="{{item}}" bindtap="selectImgCount">{{item}}张</view>
                     </view>
                 </view>
             </view>
-        </view>
 
-        <!-- 快捷工具栏 -->
+            <view class="input-area">
+                <text class="label">图片描述词：</text>
+                <textarea placeholder="用英文描述你想生成的画面（如 a cute cat, anime style）..."
+                          value="{{imgPrompt}}" bindinput="onImgPromptInput" class="textarea" />
+            </view>
+
+            <view class="input-area">
+                <text class="label">负面描述词（可选）：</text>
+                <textarea placeholder="不想出现的内容..."
+                          value="{{imgNegative}}" bindinput="onImgNegativeInput" class="textarea small" />
+            </view>
+
+            <button class="gen-btn local-gen" bindtap="generateImage"
+                    loading="{{imgLoading}}" disabled="{{imgLoading}}">
+                {{imgLoading ? 'AI 正在生成中...' : '🎨 本地生成'}}
+            </button>
+        </block>
+
+        <!-- ========== 云端增强专属控件 ========== -->
+        <block wx:if="{{engine === 'cloud'}}">
+            <view class="engine-hint cloud-hint">☁️ 使用通义 Z-Image / 文心 ERNIE / Qwen 云端模型，支持中文</view>
+
+            <view class="style-row" wx:if="{{cloudModels.length > 0}}">
+                <text class="label">云端模型：</text>
+                <scroll-view class="style-scroll" scroll-x>
+                    <view class="tag {{cloudModel === item.key ? 'tag-active' : ''}} {{item.recommended ? 'tag-recommended' : ''}}"
+                          wx:for="{{cloudModels}}" wx:key="key"
+                          data-key="{{item.key}}" bindtap="selectCloudModel">{{item.label}}</view>
+                </scroll-view>
+                <text class="hint" wx:if="{{!cloudModel}}">未选则自动推荐 Z-Image</text>
+            </view>
+
+            <view class="style-row">
+                <text class="label">风格：</text>
+                <scroll-view class="style-scroll" scroll-x>
+                    <view class="tag {{imgStyle === item.key ? 'tag-active' : ''}}"
+                          wx:for="{{imgStyles}}" wx:key="key"
+                          data-key="{{item.key}}" bindtap="selectImgStyle">{{item.label}}</view>
+                </scroll-view>
+            </view>
+
+            <view class="options-row">
+                <view class="option-item">
+                    <text class="label">AI 增强：</text>
+                    <switch checked="{{enhanceEnabled}}" bindchange="toggleEnhance" color="#6366f1" />
+                </view>
+                <view class="option-item">
+                    <text class="label">数量：</text>
+                    <view class="count-tags">
+                        <view class="tag {{imgCount === item ? 'tag-active' : ''}}"
+                              wx:for="{{[1,2]}}" wx:key="*this"
+                              data-count="{{item}}" bindtap="selectImgCount">{{item}}张</view>
+                    </view>
+                </view>
+            </view>
+
+            <view class="input-area">
+                <text class="label">图片描述词：</text>
+                <textarea placeholder="直接输入中文描述即可，如：一只橘猫坐在窗台上看雨..."
+                          value="{{imgPrompt}}" bindinput="onImgPromptInput" class="textarea" />
+            </view>
+
+            <button class="gen-btn cloud-gen" bindtap="generateImage"
+                    loading="{{imgLoading}}" disabled="{{imgLoading}}">
+                {{imgLoading ? 'AI 正在生成中...' : '☁️ 云端生成'}}
+            </button>
+        </block>
+
+        <!-- 快捷工具栏（两种引擎通用） -->
         <view class="toolbar-row">
-            <button class="tool-btn" bindtap="togglePromptLib">
-                💡 灵感模板
-            </button>
-            <button class="tool-btn" bindtap="toggleRefSearch">
-                🔍 参考图
-            </button>
+            <button class="tool-btn" bindtap="togglePromptLib">💡 灵感模板</button>
+            <button class="tool-btn" bindtap="toggleRefSearch">🔍 参考图</button>
         </view>
 
         <!-- 提示词模板面板 -->
@@ -153,11 +198,8 @@
             </view>
             <view class="ref-search-bar">
                 <input placeholder="输入关键词搜索参考图..."
-                       value="{{refQuery}}"
-                       bindinput="onRefQueryInput"
-                       confirm-type="search"
-                       bindconfirm="searchRefImages"
-                       class="ref-input" />
+                       value="{{refQuery}}" bindinput="onRefQueryInput"
+                       confirm-type="search" bindconfirm="searchRefImages" class="ref-input" />
                 <button class="ref-search-btn" bindtap="searchRefImages" loading="{{refLoading}}">搜索</button>
             </view>
             <text class="hint" wx:if="{{refResults.length === 0 && !refLoading}}">

@@ -1,3 +1,4 @@
 server/node_modules
-.env"server/public/sd_images/" 
-"*.txt" 
+.env
+server/public/sd_images/
+*.txt
