@@ -1,22 +1,56 @@
 const express = require("express");
 const db = require("./db");
+const bcrypt = require("bcryptjs");
 const router = express.Router();
 
-router.get("/register",async(req,res) =>{
-    const {username,password} = req.query;
-    try{
+const SALT_ROUNDS = 10;
+
+/**
+ * POST /register
+ * 用户注册
+ * Body: { username, password }
+ */
+router.post("/register", async (req, res) => {
+    try {
+        const { username, password } = req.body;
+
+        // 输入校验
+        if (!username || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "用户名和密码不能为空"
+            });
+        }
+
+        if (username.length < 3 || username.length > 30) {
+            return res.status(400).json({
+                success: false,
+                message: "用户名长度需为 3-30 个字符"
+            });
+        }
+
+        if (password.length < 6 || password.length > 30) {
+            return res.status(400).json({
+                success: false,
+                message: "密码长度需为 6-30 个字符"
+            });
+        }
+
+        // 哈希密码
+        const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+
         await db.query(
-            "insert into users(username,password) values(?, ?)",
-            [username, password]
+            "INSERT INTO users (username, password) VALUES (?, ?)",
+            [username, passwordHash]
         );
+
         res.json({
             success: true,
             message: "注册成功"
         });
-    }catch(error){
+    } catch (error) {
         console.error("注册接口错误:", error);
-        // 判断是否为唯一键冲突（用户名重复）
-        if (error.code === 'ER_DUP_ENTRY') {
+        if (error.code === "ER_DUP_ENTRY") {
             res.json({
                 success: false,
                 message: "用户名已存在"
@@ -30,11 +64,23 @@ router.get("/register",async(req,res) =>{
     }
 });
 
-router.get("/checkUsername",async(req,res) =>{
+/**
+ * POST /checkUsername
+ * 检查用户名是否可用
+ * Body: { username }
+ */
+router.post("/checkUsername", async (req, res) => {
     try {
-        const { username } = req.query;
+        const { username } = req.body;
+        if (!username) {
+            return res.status(400).json({
+                success: false,
+                message: "username 不能为空"
+            });
+        }
+
         const [row] = await db.query(
-            "select username from users where username = ?",
+            "SELECT username FROM users WHERE username = ?",
             [username]
         );
 

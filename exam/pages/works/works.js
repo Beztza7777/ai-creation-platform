@@ -1,11 +1,13 @@
 // exam/pages/works/works.js
+const config = require("../../config.js");
 Page({
     data: {
         tabIndex: 0,
         tabs: ['文案作品', '图片作品'],
         copyList: [],
         imageList: [],
-        user: null
+        user: null,
+        loading: false
     },
 
     onShow() {
@@ -19,34 +21,50 @@ Page({
         this.loadImages();
     },
 
+    // 下拉刷新
+    onPullDownRefresh() {
+        this.loadCopies();
+        this.loadImages();
+    },
+
     switchTab(e) {
         this.setData({ tabIndex: parseInt(e.currentTarget.dataset.index) });
     },
+    onTabChange(e) {
+        this.setData({ tabIndex: e.detail.index });
+    },
 
     loadCopies() {
+        this.setData({ loading: true });
         wx.request({
-            url: `http://127.0.0.1:3000/works/copy?user_id=${this.data.user.id}&page=1&size=50`,
+            url: `${config.baseUrl}/works/copy?user_id=${this.data.user.id}&page=1&size=50`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success) {
                     this.setData({ copyList: res.data.data.list });
                 }
+            },
+            complete: () => {
+                this.setData({ loading: false });
+                wx.stopPullDownRefresh();
             }
         });
     },
 
     loadImages() {
         wx.request({
-            url: `http://127.0.0.1:3000/works/image?user_id=${this.data.user.id}&page=1&size=50`,
+            url: `${config.baseUrl}/works/image?user_id=${this.data.user.id}&page=1&size=50`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success) {
                     const list = res.data.data.list;
                     // 下载每张图片到本地，避免 HTTP 被拦截
                     list.forEach(item => {
-                        item.localPath = 'http://127.0.0.1:3000' + item.image_url; // 默认
+                        item.localPath = config.baseUrl + item.image_url; // 默认
                         wx.downloadFile({
-                            url: 'http://127.0.0.1:3000' + item.image_url,
+                            url: config.baseUrl + item.image_url,
                             success: (df) => {
                                 if (df.statusCode === 200) {
                                     item.localPath = df.tempFilePath;
@@ -79,8 +97,9 @@ Page({
             success: (res) => {
                 if (res.confirm) {
                     wx.request({
-                        url: `http://127.0.0.1:3000/works/copy/${id}?user_id=${this.data.user.id}`,
+                        url: `${config.baseUrl}/works/copy/${id}?user_id=${this.data.user.id}`,
                         method: 'DELETE',
+                        timeout: config.defaultTimeout,
                         success: () => {
                             wx.showToast({ title: '已删除', icon: 'success' });
                             this.loadCopies();
@@ -99,8 +118,9 @@ Page({
             success: (res) => {
                 if (res.confirm) {
                     wx.request({
-                        url: `http://127.0.0.1:3000/works/image/${id}?user_id=${this.data.user.id}`,
+                        url: `${config.baseUrl}/works/image/${id}?user_id=${this.data.user.id}`,
                         method: 'DELETE',
+                        timeout: config.defaultTimeout,
                         success: () => {
                             wx.showToast({ title: '已删除', icon: 'success' });
                             this.loadImages();

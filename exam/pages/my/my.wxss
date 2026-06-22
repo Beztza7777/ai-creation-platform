@@ -1,35 +1,37 @@
 /* exam/pages/my/my.wxss */
 .page {
-    padding: 20rpx;
-    background: #f5f5f5;
+    padding: var(--spacing-md);
+    background: var(--bg);
     min-height: 100vh;
 }
 
+/* 用户卡片 */
 .user-card {
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 20rpx;
+    background: var(--gradient);
+    border-radius: var(--radius-lg);
     padding: 40rpx;
-    margin-bottom: 30rpx;
-    color: #fff;
+    margin-bottom: var(--spacing-lg);
+    color: var(--white);
 }
 .avatar {
     font-size: 80rpx;
-    margin-bottom: 16rpx;
+    margin-bottom: var(--spacing-sm);
 }
 .username {
-    font-size: 32rpx;
+    font-size: var(--font-lg);
     font-weight: bold;
 }
 
+/* 统计 */
 .stats-row {
     display: flex;
-    background: #fff;
-    border-radius: 16rpx;
-    padding: 30rpx 20rpx;
-    margin-bottom: 30rpx;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg) var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
 }
 .stat-item {
     flex: 1;
@@ -38,43 +40,49 @@
     align-items: center;
 }
 .stat-num {
-    font-size: 40rpx;
+    font-size: var(--font-xl);
     font-weight: bold;
-    color: #667eea;
+    color: var(--primary);
 }
 .stat-label {
-    font-size: 24rpx;
-    color: #999;
-    margin-top: 8rpx;
+    font-size: var(--font-sm);
+    color: var(--text-muted);
+    margin-top: var(--spacing-xs);
 }
 
+/* 菜单 */
 .menu-list {
-    background: #fff;
-    border-radius: 16rpx;
-    margin-bottom: 30rpx;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-lg);
 }
 .menu-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 30rpx;
-    font-size: 28rpx;
-    border-bottom: 1rpx solid #f5f5f5;
+    padding: var(--spacing-lg);
+    font-size: var(--font-md);
+    color: var(--text-primary);
+    border-bottom: 1rpx solid var(--bg);
 }
 .menu-item:last-child {
     border-bottom: none;
 }
+.menu-item:active {
+    opacity: 0.8;
+}
 .arrow {
     font-size: 36rpx;
-    color: #ccc;
+    color: var(--text-muted);
 }
 
+/* 退出按钮 */
 .logout-btn {
     width: 100%;
-    background: #fff;
-    color: #ff4444;
-    border-radius: 16rpx;
-    font-size: 28rpx;
+    background: var(--white);
+    color: var(--danger);
+    border-radius: var(--radius-md);
+    font-size: var(--font-md);
     padding: 24rpx 0;
     margin-top: 40rpx;
     border: none;

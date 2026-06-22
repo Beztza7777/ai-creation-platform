@@ -6,18 +6,33 @@
     </view>
 
     <scroll-view class="msg-list" scroll-y scroll-into-view="msg-{{messages.length - 1}}">
-        <view class="msg-empty" wx:if="{{messages.length === 0}}">
+        <view class="msg-empty" wx:if="{{messages.length === 0 && !loading}}">
             <text class="empty-icon">💬</text>
             <text class="empty-text">开始和 AI 对话吧</text>
         </view>
-        <view class="msg-item {{item.role}}" wx:for="{{messages}}" wx:key="index" id="msg-{{index}}">
-            <view class="msg-bubble {{item.role}}">
-                <text>{{item.content}}</text>
+        <view class="msg-group" wx:for="{{messages}}" wx:key="index" id="msg-{{index}}">
+            <view class="date-sep" wx:if="{{item.showDate}}">{{item.dateLabel}}</view>
+            <view class="msg-time" wx:if="{{item.showTime}}">{{item.time}}</view>
+            <view class="msg-item {{item.role}}">
+                <view class="msg-bubble {{item.role}}">
+                    <rich-text wx:if="{{item.isMarkdown}}" nodes="{{item.html}}" class="rich-content"></rich-text>
+                    <text wx:else>{{item.content}}</text>
+                </view>
             </view>
         </view>
-        <view class="msg-item assistant" wx:if="{{loading}}">
-            <view class="msg-bubble assistant typing">
-                <text>思考中...</text>
+        <view class="msg-group" wx:if="{{loading}}">
+            <view class="msg-item assistant">
+                <view class="msg-bubble assistant typing">
+                    <text class="dotting">思考中</text>
+                </view>
+            </view>
+        </view>
+        <view class="msg-group" wx:if="{{lastInputText && !loading}}">
+            <view class="msg-item assistant">
+                <view class="msg-bubble assistant">
+                    <text>发送失败，</text>
+                    <text class="retry-btn" bindtap="retryLast">点击重试</text>
+                </view>
             </view>
         </view>
     </scroll-view>

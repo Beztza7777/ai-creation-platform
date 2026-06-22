@@ -1,4 +1,5 @@
 // exam/pages/create/create.js
+const config = require("../../config.js");
 Page({
     data: {
         tabIndex: 0,
@@ -54,18 +55,25 @@ Page({
     onShow() {
         const user = wx.getStorageSync('user');
         if (!user || !user.id) {
-            wx.switchTab({ url: '/pages/index/index' });
+            wx.reLaunch({ url: '/pages/index/index' });
             return;
         }
         this.setData({ user });
         this.loadCloudModels();
+        // 从首页入口深链切换到指定 tab
+        const pendingTab = wx.getStorageSync('pendingCreateTab');
+        if (pendingTab !== undefined && pendingTab !== '') {
+            this.setData({ tabIndex: parseInt(pendingTab) });
+            wx.removeStorageSync('pendingCreateTab');
+        }
     },
 
     // 加载云端模型列表
     loadCloudModels() {
         wx.request({
-            url: 'http://127.0.0.1:3000/works/cloud-models',
+            url: `${config.baseUrl}/works/cloud-models`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success && res.data.data.models) {
                     this.setData({ cloudModels: res.data.data.models });
@@ -78,14 +86,15 @@ Page({
     checkAuth() {
         if (!this.data.user || !this.data.user.id) {
             wx.showToast({ title: '请先登录', icon: 'none' });
-            wx.switchTab({ url: '/pages/index/index' });
+            wx.reLaunch({ url: '/pages/index/index' });
             return false;
         }
         return true;
     },
 
-    switchTab(e) {
-        this.setData({ tabIndex: parseInt(e.currentTarget.dataset.index) });
+    // 通过 tab-bar 组件切换
+    onTabChange(e) {
+        this.setData({ tabIndex: e.detail.index });
     },
 
     selectStyle(e) {
@@ -104,8 +113,9 @@ Page({
         this.setData({ copyLoading: true, copyResult: '', copyWorkId: null });
 
         wx.request({
-            url: 'http://127.0.0.1:3000/ai/copy',
+            url: `${config.baseUrl}/ai/copy`,
             method: 'POST',
+            timeout: config.aiTimeout,
             data: {
                 style: this.data.styles[this.data.styleIndex],
                 prompt: this.data.copyPrompt
@@ -129,8 +139,9 @@ Page({
     saveCopy() {
         if (!this.checkAuth()) return;
         wx.request({
-            url: 'http://127.0.0.1:3000/works/copy',
+            url: `${config.baseUrl}/works/copy`,
             method: 'POST',
+            timeout: config.defaultTimeout,
             data: {
                 user_id: this.data.user.id,
                 style: this.data.styles[this.data.styleIndex],
@@ -168,7 +179,7 @@ Page({
         }
         // 未保存：先保存再收藏
         wx.request({
-            url: 'http://127.0.0.1:3000/works/copy',
+            url: `${config.baseUrl}/works/copy`,
             method: 'POST',
             data: {
                 user_id: this.data.user.id,
@@ -187,7 +198,7 @@ Page({
 
     doFavorite(workId) {
         wx.request({
-            url: 'http://127.0.0.1:3000/favorites',
+            url: `${config.baseUrl}/favorites`,
             method: 'POST',
             data: {
                 user_id: this.data.user.id,
@@ -229,8 +240,9 @@ Page({
 
     loadPrompts() {
         wx.request({
-            url: 'http://127.0.0.1:3000/works/prompts',
+            url: `${config.baseUrl}/works/prompts`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success && res.data.data.categories) {
                     this.setData({ promptCategories: res.data.data.categories });
@@ -270,8 +282,9 @@ Page({
         if (!this.data.refQuery.trim()) return;
         this.setData({ refLoading: true, refResults: [] });
         wx.request({
-            url: 'http://127.0.0.1:3000/works/reference-images',
+            url: `${config.baseUrl}/works/reference-images`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             data: { query: this.data.refQuery, per_page: 12 },
             success: (res) => {
                 if (res.data.success && res.data.data.results) {
@@ -334,12 +347,13 @@ Page({
 
         const isCloud = this.data.engine === 'cloud';
         const url = isCloud
-            ? 'http://127.0.0.1:3000/works/cloud-image'
-            : 'http://127.0.0.1:3000/works/image';
+            ? `${config.baseUrl}/works/cloud-image`
+            : `${config.baseUrl}/works/image`;
 
         wx.request({
             url: url,
             method: 'POST',
+            timeout: config.imageTimeout,
             data: {
                 user_id: this.data.user.id,
                 prompt: this.data.imgPrompt,
@@ -359,7 +373,7 @@ Page({
                     };
 
                     images.forEach((img, i) => {
-                        const httpUrl = 'http://127.0.0.1:3000' + img.image_url;
+                        const httpUrl = config.baseUrl + img.image_url;
                         const item = {
                             id: img.id,
                             image_url: img.image_url,
@@ -407,19 +421,28 @@ Page({
         const item = this.data.imgResults[index];
         if (!item) return;
 
-        wx.downloadFile({
-            url: item.httpUrl,
-            success: (res) => {
-                wx.saveImageToPhotosAlbum({
-                    filePath: res.tempFilePath,
-                    success: () => {
-                        wx.showToast({ title: '已保存到相册', icon: 'success' });
-                    },
-                    fail: () => {
-                        wx.showToast({ title: '保存失败，请检查相册权限', icon: 'none' });
-                    }
-                });
+        // 优先使用本地临时路径，避免重复下载
+        const filePath = item.localPath && item.localPath !== item.httpUrl ? item.localPath : item.httpUrl;
+        wx.saveImageToPhotosAlbum({
+            filePath: filePath,
+            success: () => {
+                wx.showToast({ title: '已保存到相册', icon: 'success' });
+            },
+            fail: () => {
+                wx.showToast({ title: '保存失败，请检查相册权限', icon: 'none' });
             }
+        });
+    },
+
+    // 图片全屏预览
+    previewImage(e) {
+        const index = e.currentTarget.dataset.index;
+        const item = this.data.imgResults[index];
+        if (!item) return;
+        const urls = this.data.imgResults.map(r => r.localPath || r.httpUrl);
+        wx.previewImage({
+            current: urls[index],
+            urls: urls
         });
     },
 
@@ -430,7 +453,7 @@ Page({
         if (!item) return;
 
         wx.request({
-            url: 'http://127.0.0.1:3000/favorites',
+            url: `${config.baseUrl}/favorites`,
             method: 'POST',
             data: {
                 user_id: this.data.user.id,

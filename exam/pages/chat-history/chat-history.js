@@ -1,8 +1,10 @@
 // exam/pages/chat-history/chat-history.js
+const config = require("../../config.js");
 Page({
     data: {
         conversations: [],
-        user: null
+        user: null,
+        loading: false
     },
 
     onShow() {
@@ -15,38 +17,33 @@ Page({
         this.loadList();
     },
 
+    // 下拉刷新
+    onPullDownRefresh() {
+        this.loadList();
+    },
+
     loadList() {
+        this.setData({ loading: true });
         wx.request({
-            url: `http://127.0.0.1:3000/conversations?user_id=${this.data.user.id}`,
+            url: `${config.baseUrl}/conversations?user_id=${this.data.user.id}`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success) {
                     this.setData({ conversations: res.data.data });
                 }
+            },
+            complete: () => {
+                this.setData({ loading: false });
+                wx.stopPullDownRefresh();
             }
         });
     },
 
     viewChat(e) {
         const convId = e.currentTarget.dataset.id;
-        wx.request({
-            url: `http://127.0.0.1:3000/conversations/${convId}?user_id=${this.data.user.id}`,
-            method: 'GET',
-            success: (res) => {
-                if (res.data.success && res.data.data.length > 0) {
-                    const msgs = res.data.data;
-                    let content = '';
-                    msgs.forEach(m => {
-                        content += `[${m.role === 'user' ? '你' : 'AI'}] ${m.content}\n\n`;
-                    });
-                    wx.showModal({
-                        title: '对话详情',
-                        content: content.substring(0, 1500),
-                        showCancel: false,
-                        confirmText: '关闭'
-                    });
-                }
-            }
+        wx.navigateTo({
+            url: `/pages/chat/chat?conversation_id=${convId}`
         });
     }
 });

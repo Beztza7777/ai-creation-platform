@@ -1,16 +1,18 @@
 // exam/pages/home/home.js
+const config = require("../../config.js");
 Page({
     data: {
         dailyText: "",
         dailyDesc: "",
         recentWorks: [],
-        user: null
+        user: null,
+        loading: false
     },
 
     onShow() {
         const user = wx.getStorageSync('user');
         if (!user) {
-            wx.switchTab({ url: '/pages/index/index' });
+            wx.reLaunch({ url: '/pages/index/index' });
             return;
         }
         this.setData({ user });
@@ -18,12 +20,19 @@ Page({
         this.loadRecentWorks();
     },
 
+    // 下拉刷新
+    onPullDownRefresh() {
+        this.loadDaily();
+        this.loadRecentWorks();
+    },
+
     // 加载每日推荐
     loadDaily() {
+        this.setData({ loading: true });
         wx.request({
-            url: 'http://127.0.0.1:3000/ai/daily',
+            url: `${config.baseUrl}/ai/daily`,
             method: 'GET',
-            timeout: 20000,
+            timeout: config.aiTimeout,
             success: (res) => {
                 if (res.statusCode === 200 && res.data.success && res.data.data) {
                     const lines = res.data.data.content.split('\n').filter(l => l.trim());
@@ -32,12 +41,15 @@ Page({
                         dailyDesc: lines[1] || ''
                     });
                 } else {
-                    // 服务端返回失败时用默认文案
                     this.setDefaultDaily();
                 }
             },
             fail: () => {
                 this.setDefaultDaily();
+            },
+            complete: () => {
+                this.setData({ loading: false });
+                wx.stopPullDownRefresh();
             }
         });
     },
@@ -56,18 +68,42 @@ Page({
 
         const recent = [];
         let completed = 0;
+        let downloadTasks = [];
+        const that = this;
 
-        const checkDone = () => {
+        const finalize = () => {
             completed++;
-            if (completed === 2) {
+            if (completed < 2) return;
+            // 所有请求完成后，批量下载图片
+            if (downloadTasks.length === 0) {
                 recent.sort((a, b) => new Date(b.time) - new Date(a.time));
-                this.setData({ recentWorks: recent.slice(0, 3) });
+                that.setData({ recentWorks: recent.slice(0, 3) });
+                return;
             }
+            let downloaded = 0;
+            downloadTasks.forEach(task => {
+                wx.downloadFile({
+                    url: task.httpUrl,
+                    success: (df) => {
+                        if (df.statusCode === 200) {
+                            task.item.image_url = df.tempFilePath;
+                        }
+                    },
+                    complete: () => {
+                        downloaded++;
+                        if (downloaded === downloadTasks.length) {
+                            recent.sort((a, b) => new Date(b.time) - new Date(a.time));
+                            that.setData({ recentWorks: recent.slice(0, 3) });
+                        }
+                    }
+                });
+            });
         };
 
         wx.request({
-            url: `http://127.0.0.1:3000/works/copy?user_id=${user.id}&page=1&size=3`,
+            url: `${config.baseUrl}/works/copy?user_id=${user.id}&page=1&size=3`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success && res.data.data.list.length > 0) {
                     res.data.data.list.forEach(item => {
@@ -80,48 +116,42 @@ Page({
                     });
                 }
             },
-            complete: () => checkDone()
+            complete: () => finalize()
         });
 
         wx.request({
-            url: `http://127.0.0.1:3000/works/image?user_id=${user.id}&page=1&size=3`,
+            url: `${config.baseUrl}/works/image?user_id=${user.id}&page=1&size=3`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success && res.data.data.list.length > 0) {
                     res.data.data.list.forEach(item => {
-                        const httpUrl = 'http://127.0.0.1:3000' + item.image_url;
+                        const httpUrl = config.baseUrl + item.image_url;
                         const imgItem = {
                             type: 'image',
                             id: item.id,
-                            image_url: httpUrl,  // 先用 HTTP（wx:if 降级）
+                            image_url: httpUrl,
                             prompt: item.prompt,
                             time: item.created_at
                         };
                         recent.push(imgItem);
-                        // 下载到本地临时文件
-                        wx.downloadFile({
-                            url: httpUrl,
-                            success: (df) => {
-                                if (df.statusCode === 200) {
-                                    imgItem.image_url = df.tempFilePath;
-                                    this.setData({ recentWorks: recent.slice(0, 3) });
-                                }
-                            }
-                        });
+                        downloadTasks.push({ item: imgItem, httpUrl });
                     });
                 }
             },
-            complete: () => checkDone()
+            complete: () => finalize()
         });
     },
 
-    // 刷新每日推荐
     refreshDaily() {
         this.loadDaily();
     },
 
-    // 跳转
-    goToCreate() {
+    goToCreate(e) {
+        const tab = e.currentTarget.dataset.tab;
+        if (tab !== undefined) {
+            wx.setStorageSync('pendingCreateTab', tab);
+        }
         wx.switchTab({ url: '/pages/create/create' });
     },
     goToChat() {

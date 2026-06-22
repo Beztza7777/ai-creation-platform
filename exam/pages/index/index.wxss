@@ -1,55 +1,130 @@
-/**index.wxss**/
-page {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-.scrollarea {
-  flex: 1;
-  overflow-y: hidden;
+/** exam/pages/index/index.wxss **/
+
+/* 页面容器 */
+.auth-page {
+    min-height: 100vh;
+    background: var(--gradient);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 120rpx 40rpx 60rpx;
+    box-sizing: border-box;
 }
 
-.container{
-  display: flex;
-  flex-direction: column;
+/* 头部 */
+.auth-header {
+    text-align: center;
+    margin-bottom: 50rpx;
 }
-input{
-  border: 5rpx solid #ffffff;
-  width: 500rpx;
-  height: 80rpx;
-  margin: 0 auto;
-  border-radius: 20rpx;
-  margin-top: 100rpx;
-  text-align: center;
-  color: #ffffff;
+.auth-logo {
+    font-size: 100rpx;
+    display: block;
+    margin-bottom: var(--spacing-md);
 }
-input[name="username"]{
-  margin-top: 200rpx;
+.auth-title {
+    font-size: 44rpx;
+    font-weight: bold;
+    color: var(--white);
+    display: block;
+    margin-bottom: 12rpx;
 }
-.btn_area{
-  display: flex;
-  flex-direction: row;
-  margin-top: 200rpx;
+.auth-desc {
+    font-size: var(--font-md);
+    color: rgba(255,255,255,0.8);
+    display: block;
 }
-.placeholderStyle{
-  color: #ffffff;
+
+/* 卡片 */
+.auth-card {
+    width: 100%;
+    background: var(--white);
+    border-radius: 24rpx;
+    padding: 50rpx 40rpx;
+    box-shadow: var(--shadow-md);
 }
-.tip{
-  width: 500rpx;
-  height: 80rpx;
-  margin: 0 auto;
-  text-align: center;
-  line-height: 80rpx;
-  font-weight: bold;
+.auth-card-title {
+    font-size: 36rpx;
+    font-weight: bold;
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 40rpx;
 }
-.register_url{
-  color: #ffffff;
-  width: 260rpx;
-  height: 50rpx;
-  border-bottom: 1rpx solid #ffffff;
-  float: left;
-  margin-left: 60%;
-  margin-top: 100rpx;
-  text-align: center;
-  line-height: 50rpx;
+
+/* 输入组 */
+.input-group {
+    margin-bottom: var(--spacing-lg);
+}
+.input-label {
+    font-size: var(--font-md);
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 12rpx;
+}
+.auth-input {
+    height: 88rpx;
+    background: var(--bg);
+    border-radius: var(--radius-md);
+    padding: 0 24rpx;
+    font-size: var(--font-lg);
+    color: var(--text-primary);
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* 密码框 */
+.pwd-wrap {
+    position: relative;
+}
+.pwd-input {
+    padding-right: 80rpx;
+}
+.pwd-eye {
+    position: absolute;
+    right: var(--spacing-md);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 36rpx;
+    padding: 10rpx;
+}
+
+/* 提示文字 */
+.tip {
+    font-size: var(--font-sm);
+    margin-top: var(--spacing-xs);
+    padding-left: var(--spacing-xs);
+}
+
+/* 登录按钮 */
+.auth-btn {
+    width: 100%;
+    height: 88rpx;
+    margin-top: 40rpx;
+    background: var(--gradient);
+    color: var(--white);
+    font-size: var(--font-lg);
+    font-weight: bold;
+    border-radius: 44rpx;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.auth-btn:active {
+    opacity: 0.85;
+}
+.auth-btn[disabled] {
+    opacity: 0.5;
+}
+
+/* 底部链接 */
+.auth-footer {
+    text-align: center;
+    margin-top: 36rpx;
+    font-size: var(--font-md);
+    color: var(--text-muted);
+}
+.auth-link {
+    color: var(--primary);
+    font-weight: bold;
+    margin-left: var(--spacing-xs);
 }

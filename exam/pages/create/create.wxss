@@ -1,119 +1,91 @@
 /* exam/pages/create/create.wxss */
-.page {
-    padding: 20rpx;
-    background: #f5f5f5;
-    min-height: 100vh;
-}
 
-.tab-bar {
-    display: flex;
-    background: #fff;
-    border-radius: 16rpx;
-    overflow: hidden;
-    margin-bottom: 30rpx;
-}
-.tab-item {
-    flex: 1;
-    text-align: center;
-    padding: 24rpx;
-    font-size: 28rpx;
-    color: #666;
-}
-.tab-item.active {
-    background: #667eea;
-    color: #fff;
-}
-
+/* 面板 */
 .panel {
-    background: #fff;
-    border-radius: 20rpx;
-    padding: 30rpx;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
 }
 
 .label {
-    font-size: 28rpx;
+    font-size: var(--font-md);
     font-weight: bold;
-    color: #333;
+    color: var(--text-primary);
     display: block;
     margin-bottom: 12rpx;
 }
 
 .style-row {
-    margin-bottom: 30rpx;
+    margin-bottom: var(--spacing-lg);
 }
 .style-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 16rpx;
-}
-.tag {
-    padding: 12rpx 28rpx;
-    border: 2rpx solid #ddd;
-    border-radius: 30rpx;
-    font-size: 26rpx;
-    color: #666;
-}
-.tag-active {
-    border-color: #667eea;
-    color: #667eea;
-    background: #f0f0ff;
+    gap: var(--spacing-sm);
 }
 
+/* 输入区域 */
 .input-area {
-    margin-bottom: 30rpx;
+    margin-bottom: var(--spacing-lg);
 }
 .textarea {
     width: 100%;
     min-height: 150rpx;
-    border: 2rpx solid #eee;
+    border: 2rpx solid var(--border);
     border-radius: 12rpx;
-    padding: 16rpx;
-    font-size: 28rpx;
+    padding: var(--spacing-sm);
+    font-size: var(--font-md);
     box-sizing: border-box;
 }
 .textarea.small {
     min-height: 100rpx;
 }
 
+/* 生成按钮 */
 .gen-btn {
     width: 100%;
-    background: #667eea;
-    color: #fff;
+    background: var(--gradient);
+    color: var(--white);
     border-radius: 12rpx;
-    font-size: 30rpx;
-    padding: 20rpx 0;
-    margin-bottom: 30rpx;
+    font-size: var(--spacing-lg);
+    padding: var(--spacing-md) 0;
+    margin-bottom: var(--spacing-lg);
     border: none;
 }
+.gen-btn[disabled] {
+    opacity: 0.5;
+}
 
+/* 结果区 */
 .result {
     border-top: 2rpx solid #f0f0f0;
     padding-top: 24rpx;
 }
 .result-title {
-    font-size: 28rpx;
+    font-size: var(--font-md);
     font-weight: bold;
-    color: #333;
+    color: var(--text-primary);
     display: block;
-    margin-bottom: 16rpx;
+    margin-bottom: var(--spacing-sm);
 }
 .result-content {
     background: #f9f9f9;
     border-radius: 12rpx;
-    padding: 20rpx;
-    margin-bottom: 20rpx;
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
 }
 .result-text {
-    font-size: 30rpx;
-    color: #333;
+    font-size: var(--spacing-lg);
+    color: var(--text-primary);
     line-height: 1.8;
     white-space: pre-wrap;
 }
 .result-img {
     width: 100%;
     border-radius: 12rpx;
-    margin-bottom: 20rpx;
+    margin-bottom: var(--spacing-md);
 }
+
 /* 风格水平滚动 */
 .style-scroll {
     white-space: nowrap;
@@ -124,14 +96,14 @@
     margin-right: 12rpx;
 }
 
-/* 选项行（增强开关 + 数量） */
+/* 选项行 */
 .options-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 30rpx;
-    padding: 16rpx 0;
-    border-bottom: 2rpx solid #f5f5f5;
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-sm) 0;
+    border-bottom: 2rpx solid var(--bg);
 }
 .option-item {
     display: flex;
@@ -146,53 +118,57 @@
 /* 数量选择器 */
 .count-tags {
     display: flex;
-    gap: 8rpx;
+    gap: var(--spacing-xs);
 }
 .count-tags .tag {
-    padding: 8rpx 20rpx;
-    font-size: 24rpx;
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-sm);
 }
 
 /* 多图网格 */
 .img-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 16rpx;
-    margin-bottom: 20rpx;
+    gap: 20rpx;
+    margin-bottom: var(--spacing-md);
 }
 .img-item {
-    width: calc(50% - 8rpx);
-    position: relative;
+    width: calc(50% - 10rpx);
+    display: flex;
+    flex-direction: column;
 }
 .img-item .result-img {
-    margin-bottom: 8rpx;
+    margin-bottom: 10rpx;
 }
 .img-item-actions {
     display: flex;
-    gap: 8rpx;
-    justify-content: center;
+    gap: 10rpx;
 }
-.action-btn.small {
-    padding: 10rpx 24rpx;
+.img-item-actions .action-btn {
+    flex: 1;
     font-size: 22rpx;
-    flex: none;
+    padding: 12rpx 8rpx;
+    line-height: 1;
+    text-align: center;
+    border-radius: 10rpx;
+    white-space: nowrap;
 }
 
 .result-actions {
     display: flex;
-    gap: 16rpx;
+    gap: var(--spacing-sm);
 }
 .action-btn {
     flex: 1;
-    font-size: 24rpx;
-    padding: 16rpx 0;
+    font-size: var(--font-sm);
+    padding: var(--spacing-sm) 0;
     background: #f0f0f0;
     border-radius: 10rpx;
     border: none;
     text-align: center;
 }
 
-/* 引擎子标签（醒目） */
+/* 引擎子标签 */
 .engine-tabs {
     display: flex;
     background: #eef0ff;
@@ -204,25 +180,25 @@
     flex: 1;
     text-align: center;
     padding: 18rpx 0;
-    font-size: 28rpx;
+    font-size: var(--font-md);
     font-weight: bold;
     border-radius: 10rpx;
-    color: #666;
+    color: var(--text-secondary);
     transition: all 0.2s;
 }
 .engine-tab.engine-active {
-    background: #6366f1;
-    color: #fff;
+    background: var(--primary);
+    color: var(--white);
     box-shadow: 0 4rpx 12rpx rgba(99,102,241,0.3);
 }
 .engine-hint {
-    font-size: 22rpx;
-    color: #999;
+    font-size: var(--font-xs);
+    color: var(--text-muted);
     text-align: center;
-    margin-bottom: 20rpx;
+    margin-bottom: var(--spacing-md);
     padding: 10rpx;
     background: #f9f9f9;
-    border-radius: 8rpx;
+    border-radius: var(--radius-sm);
 }
 .engine-hint.cloud-hint {
     background: #f0f7ff;
@@ -231,7 +207,7 @@
 
 /* 本地/云端按钮颜色区分 */
 .gen-btn.local-gen {
-    background: linear-gradient(135deg, #667eea, #764ba2);
+    background: var(--gradient);
 }
 .gen-btn.cloud-gen {
     background: linear-gradient(135deg, #0ea5e9, #6366f1);
@@ -247,10 +223,10 @@
 
 /* 提示文字 */
 .hint {
-    font-size: 22rpx;
-    color: #999;
+    font-size: var(--font-xs);
+    color: var(--text-muted);
     display: block;
-    margin-top: 8rpx;
+    margin-top: var(--spacing-xs);
 }
 
 /* 快捷工具栏 */
@@ -258,25 +234,25 @@
     display: flex;
     gap: 12rpx;
     margin-bottom: 24rpx;
-    padding-bottom: 20rpx;
-    border-bottom: 2rpx solid #f5f5f5;
+    padding-bottom: var(--spacing-md);
+    border-bottom: 2rpx solid var(--bg);
 }
 .tool-btn {
     flex: 1;
-    font-size: 24rpx;
+    font-size: var(--font-sm);
     padding: 14rpx 0;
     background: #f8f8ff;
     border: 2rpx solid #e0e0f0;
     border-radius: 10rpx;
-    color: #6366f1;
+    color: var(--primary);
 }
 
 /* 提示词模板面板 */
 .prompt-lib {
     background: #fafbff;
     border: 2rpx solid #e8e8f8;
-    border-radius: 16rpx;
-    padding: 20rpx;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
     margin-bottom: 24rpx;
     max-height: 500rpx;
     overflow-y: auto;
@@ -286,26 +262,26 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16rpx;
+    margin-bottom: var(--spacing-sm);
     padding-bottom: 12rpx;
-    border-bottom: 1rpx solid #eee;
+    border-bottom: 1rpx solid var(--border);
 }
 .prompt-lib-title,
 .ref-search-title {
-    font-size: 28rpx;
+    font-size: var(--font-md);
     font-weight: bold;
-    color: #333;
+    color: var(--text-primary);
 }
 .prompt-lib-close,
 .ref-search-close {
-    font-size: 32rpx;
-    color: #999;
+    font-size: var(--font-lg);
+    color: var(--text-muted);
     padding: 4rpx 12rpx;
 }
 .prompt-loading {
     text-align: center;
-    color: #999;
-    padding: 30rpx;
+    color: var(--text-muted);
+    padding: var(--spacing-lg);
 }
 .prompt-cat {
     margin-bottom: 12rpx;
@@ -314,36 +290,36 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16rpx 12rpx;
+    padding: var(--spacing-sm) 12rpx;
     background: #f0f0ff;
-    border-radius: 8rpx;
+    border-radius: var(--radius-sm);
     font-size: 26rpx;
     font-weight: bold;
-    color: #333;
+    color: var(--text-primary);
 }
 .prompt-cat-header .arrow {
-    font-size: 20rpx;
-    color: #999;
+    font-size: var(--font-xs);
+    color: var(--text-muted);
 }
 .prompt-list {
-    padding: 8rpx 0;
+    padding: var(--spacing-xs) 0;
 }
 .prompt-item {
-    padding: 14rpx 16rpx;
+    padding: 14rpx var(--spacing-sm);
     margin: 6rpx 0;
-    background: #fff;
-    border: 1rpx solid #eee;
-    border-radius: 8rpx;
+    background: var(--white);
+    border: 1rpx solid var(--border);
+    border-radius: var(--radius-sm);
 }
 .prompt-label {
     font-size: 26rpx;
     font-weight: bold;
-    color: #667eea;
+    color: var(--primary);
     display: block;
     margin-bottom: 4rpx;
 }
 .prompt-preview {
-    font-size: 22rpx;
+    font-size: var(--font-xs);
     color: #888;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -355,29 +331,29 @@
 .ref-search {
     background: #fafbff;
     border: 2rpx solid #e8e8f8;
-    border-radius: 16rpx;
-    padding: 20rpx;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
     margin-bottom: 24rpx;
 }
 .ref-search-bar {
     display: flex;
     gap: 10rpx;
-    margin-bottom: 16rpx;
+    margin-bottom: var(--spacing-sm);
 }
 .ref-input {
     flex: 1;
     border: 2rpx solid #e0e0e0;
-    border-radius: 8rpx;
+    border-radius: var(--radius-sm);
     padding: 10rpx 14rpx;
     font-size: 26rpx;
     height: 60rpx;
 }
 .ref-search-btn {
-    font-size: 24rpx;
+    font-size: var(--font-sm);
     padding: 10rpx 24rpx;
-    background: #667eea;
-    color: #fff;
-    border-radius: 8rpx;
+    background: var(--primary);
+    color: var(--white);
+    border-radius: var(--radius-sm);
     border: none;
     line-height: 40rpx;
 }
@@ -388,9 +364,9 @@
 }
 .ref-item {
     width: calc(33.33% - 7rpx);
-    border-radius: 8rpx;
+    border-radius: var(--radius-sm);
     overflow: hidden;
-    background: #eee;
+    background: var(--border);
 }
 .ref-thumb {
     width: 100%;
@@ -399,9 +375,9 @@
 }
 .ref-photographer {
     font-size: 18rpx;
-    color: #666;
+    color: var(--text-secondary);
     display: block;
-    padding: 4rpx 8rpx;
+    padding: 4rpx var(--spacing-xs);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -1,5 +1,7 @@
 const express = require("express");
 const router = express.Router();
+const { post: httpPost, get: httpGet } = require("./http-client");
+const { saveBase64Image } = require("./image-utils");
 
 // SD WebUI API 地址（Stability Matrix 默认端口 7860）
 const SD_API = "http://127.0.0.1:7860";
@@ -28,21 +30,17 @@ router.post("/txt2img", async (req, res) => {
         }
 
         // 调用 SD WebUI API
-        const response = await fetch(`${SD_API}/sdapi/v1/txt2img`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                prompt,
-                negative_prompt,
-                steps,
-                width,
-                height,
-                cfg_scale,
-                sampler_name: "Euler a"
-            })
+        const response = await httpPost(`${SD_API}/sdapi/v1/txt2img`, {
+            prompt,
+            negative_prompt,
+            steps,
+            width,
+            height,
+            cfg_scale,
+            sampler_name: "Euler a"
         });
 
-        const data = await response.json();
+        const data = response.json();
 
         if (!data.images || data.images.length === 0) {
             return res.json({
@@ -52,28 +50,13 @@ router.post("/txt2img", async (req, res) => {
         }
 
         // 将 base64 保存为文件
-        const fs = require("fs");
-        const path = require("path");
-        const crypto = require("crypto");
-
-        const filename = `sd_${Date.now()}_${crypto.randomBytes(4).toString("hex")}.png`;
-        const filepath = path.join(__dirname, "public", "sd_images", filename);
-
-        // 确保目录存在
-        const dir = path.dirname(filepath);
-        if (!fs.existsSync(dir)) {
-            fs.mkdirSync(dir, { recursive: true });
-        }
-
-        // 保存图片
-        const base64Data = data.images[0].replace(/^data:image\/\w+;base64,/, "");
-        fs.writeFileSync(filepath, base64Data, "base64");
+        const imageUrl = saveBase64Image(data.images[0], "sd");
 
         res.json({
             success: true,
             message: "生成成功",
             data: {
-                url: `/sd_images/${filename}`,
+                url: imageUrl,
                 parameters: data.parameters
             }
         });
@@ -93,9 +76,9 @@ router.post("/txt2img", async (req, res) => {
  */
 router.get("/health", async (req, res) => {
     try {
-        const response = await fetch(`${SD_API}/sdapi/v1/sd-models`);
+        const response = await httpGet(`${SD_API}/sdapi/v1/sd-models`);
         if (response.ok) {
-            const data = await response.json();
+            const data = response.json();
             res.json({
                 success: true,
                 message: "SD 服务正常",

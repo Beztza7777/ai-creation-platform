@@ -1,29 +1,31 @@
 /* exam/pages/home/home.wxss */
 .page {
-    padding: 20rpx;
-    background: #f5f5f5;
+    padding: var(--spacing-md);
+    background: var(--bg);
     min-height: 100vh;
 }
 
+/* 每日推荐卡片 */
 .daily-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 20rpx;
-    padding: 30rpx;
-    margin-bottom: 30rpx;
-    color: #fff;
+    background: var(--gradient);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    color: var(--white);
+    box-shadow: var(--shadow-md);
 }
 .daily-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20rpx;
+    margin-bottom: var(--spacing-md);
 }
 .daily-title {
-    font-size: 28rpx;
+    font-size: var(--font-md);
     font-weight: bold;
 }
 .daily-refresh {
-    font-size: 24rpx;
+    font-size: var(--font-sm);
     opacity: 0.8;
 }
 .daily-content {
@@ -41,52 +43,59 @@
     opacity: 0.9;
 }
 
+/* 快捷入口 */
 .quick-entries {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 30rpx;
+    margin-bottom: var(--spacing-lg);
 }
 .entry-item {
     width: 160rpx;
     height: 160rpx;
-    background: #fff;
-    border-radius: 20rpx;
+    background: var(--white);
+    border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+    box-shadow: var(--shadow-sm);
+}
+.entry-item:active {
+    opacity: 0.8;
 }
 .entry-icon {
     font-size: 48rpx;
     margin-bottom: 12rpx;
 }
 .entry-label {
-    font-size: 24rpx;
-    color: #666;
+    font-size: var(--font-sm);
+    color: var(--text-secondary);
 }
 
+/* 最近作品 */
 .recent-section {
-    background: #fff;
-    border-radius: 20rpx;
+    background: var(--white);
+    border-radius: var(--radius-lg);
     padding: 24rpx;
+    box-shadow: var(--shadow-sm);
 }
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20rpx;
+    margin-bottom: var(--spacing-md);
 }
 .section-title {
-    font-size: 30rpx;
+    font-size: var(--font-lg);
     font-weight: bold;
+    color: var(--text-primary);
 }
 .section-more {
-    font-size: 24rpx;
-    color: #667eea;
+    font-size: var(--font-sm);
+    color: var(--primary);
 }
 .recent-item {
-    padding: 16rpx 0;
+    padding: var(--spacing-sm) 0;
     border-bottom: 1rpx solid #f0f0f0;
 }
 .recent-item:last-child {
@@ -98,8 +107,8 @@
     border-radius: 12rpx;
 }
 .recent-preview {
-    font-size: 28rpx;
-    color: #333;
+    font-size: var(--font-md);
+    color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
@@ -112,6 +121,6 @@
     padding: 60rpx 0;
 }
 .empty-text {
-    font-size: 28rpx;
-    color: #999;
+    font-size: var(--font-md);
+    color: var(--text-muted);
 }

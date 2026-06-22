@@ -1,0 +1,20 @@
+/* components/tab-bar/tab-bar.wxss */
+.tab-bar {
+  display: flex;
+  background: var(--white, #fff);
+  border-radius: var(--radius-md, 16rpx);
+  overflow: hidden;
+  margin-bottom: 20rpx;
+}
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  font-size: var(--font-md, 28rpx);
+  color: var(--text-secondary, #666);
+  transition: all 0.2s;
+}
+.tab-item.active {
+  background: var(--primary, #667eea);
+  color: var(--white, #fff);
+}

@@ -1,17 +1,52 @@
 <!--pages/register/register.wxml-->
-<scroll-view class="scrollarea" scroll-y type="list" style="background: linear-gradient(rgba(29, 29, 29, 0.6),rgba(60, 57, 57, 0.4)), url({{background}}); background-size: 100% 100%;">
-  <view class="container">
-    <form bindsubmit="register">
-      <input type="text" name="username" placeholder="请输入用户名"placeholder-class="placeholderStyle" bindblur="usernameBlur"/>
-      <view class="tip" style="color: {{usernameTipColor}};">{{usernameTip}}</view>
-      <input password="password" name="password" placeholder="请输入密码" placeholder-class="placeholderStyle" bindblur="passwordBlur"/>
-      <view class="tip"style="color: {{passwordTipColor}};">{{passwordTip}}</view>
-      <input password="password" name="repassword" placeholder="请重复输入密码" placeholder-class="placeholderStyle" bindblur="repasswordBlur"/>
-      <view class="tip" style="color: {{repasswordTipColor}};">{{repasswordTip}}</view>
-      <view class="btn_area">
-        <button type="primary" form-type="submit">注册</button>
-        <button type="primary" form-type="reset">重置</button>
-      </view>
-    </form>
+<view class="auth-page">
+  <view class="auth-header">
+    <text class="auth-logo">🎨</text>
+    <text class="auth-title">AI 创作工具</text>
+    <text class="auth-desc">智能文案 · AI 绘画</text>
   </view>
-</scroll-view>
+
+  <view class="auth-card">
+    <view class="auth-card-title">注册账号</view>
+    <form bindsubmit="register">
+      <view class="input-group">
+        <text class="input-label">用户名</text>
+        <input type="text" name="username" placeholder="6-30位字母和数字"
+               placeholder-class="input-placeholder"
+               bindblur="usernameBlur" class="auth-input" />
+        <view class="tip" style="color: {{usernameTipColor}};" wx:if="{{usernameTip}}">{{usernameTip}}</view>
+      </view>
+
+      <view class="input-group">
+        <text class="input-label">密码</text>
+        <view class="pwd-wrap">
+          <input password="{{!showPassword}}" name="password"
+                 placeholder="6-30位，含字母和数字" placeholder-class="input-placeholder"
+                 bindblur="passwordBlur" class="auth-input pwd-input" />
+          <text class="pwd-eye" bindtap="togglePassword">{{showPassword ? '🙈' : '👁️'}}</text>
+        </view>
+        <view class="tip" style="color: {{passwordTipColor}};" wx:if="{{passwordTip}}">{{passwordTip}}</view>
+      </view>
+
+      <view class="input-group">
+        <text class="input-label">确认密码</text>
+        <view class="pwd-wrap">
+          <input password="{{!showPassword}}" name="repassword"
+                 placeholder="再次输入密码" placeholder-class="input-placeholder"
+                 bindblur="repasswordBlur" class="auth-input pwd-input" />
+        </view>
+        <view class="tip" style="color: {{repasswordTipColor}};" wx:if="{{repasswordTip}}">{{repasswordTip}}</view>
+      </view>
+
+      <button class="auth-btn" form-type="submit"
+              loading="{{loading}}" disabled="{{loading}}">
+        {{loading ? '注册中...' : '注 册'}}
+      </button>
+    </form>
+
+    <view class="auth-footer">
+      <text>已有账号？</text>
+      <text class="auth-link" bindtap="goBack">返回登录</text>
+    </view>
+  </view>
+</view>

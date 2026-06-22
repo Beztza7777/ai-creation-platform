@@ -4,7 +4,7 @@
     <view class="daily-card">
         <view class="daily-header">
             <text class="daily-title">📅 每日推荐</text>
-            <text class="daily-refresh" bindtap="refreshDaily">🔄 换一句</text>
+            <text class="daily-refresh" bindtap="refreshDaily">{{loading ? '🔄 加载中...' : '🔄 换一句'}}</text>
         </view>
         <view class="daily-content">
             <text class="daily-text">{{dailyText}}</text>
@@ -14,11 +14,11 @@
 
     <!-- 快捷入口 -->
     <view class="quick-entries">
-        <view class="entry-item" bindtap="goToCreate">
+        <view class="entry-item" bindtap="goToCreate" data-tab="0">
             <text class="entry-icon">✍️</text>
             <text class="entry-label">文案生成</text>
         </view>
-        <view class="entry-item" bindtap="goToCreate">
+        <view class="entry-item" bindtap="goToCreate" data-tab="1">
             <text class="entry-icon">🎨</text>
             <text class="entry-label">图片生成</text>
         </view>

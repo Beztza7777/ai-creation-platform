@@ -1,8 +1,7 @@
 // pages/register/register.js
-const background = require("../../utils/backgroundregister.js");
+const config = require("../../config.js");
 Page({
   data:{
-    background:"",
     usernameTip: "",
     passwordTip: "",
     repasswordTip: "",
@@ -10,12 +9,9 @@ Page({
     passwordTipColor: "",
     repasswordTipColor: "",
     password:"",
-    usernameRepeat: false
-  },
-  onShow: function(){
-    this.setData({
-      background : background.image
-    });
+    usernameRepeat: false,
+    showPassword: false,
+    loading: false
   },
   register: function(e){
     console.log("register start...");
@@ -32,7 +28,7 @@ Page({
     if(this.data.usernameRepeat){
       this.setData({
         usernameTip:"用户名已存在",
-        usernameTipColor:"red"
+        usernameTipColor:"#ff4444"
       });
       return;
     }
@@ -40,9 +36,14 @@ Page({
       return;
     }
     console.log("可以注册");
+
+    this.setData({ loading: true });
+    let that = this;
+
     wx.request({
-      url: "http://127.0.0.1:3000/register",
-      method: "GET",
+      url: `${config.baseUrl}/register`,
+      method: "POST",
+      timeout: config.defaultTimeout,
       data:{
         username: username,
         password: password,
@@ -51,17 +52,17 @@ Page({
         if(res.data.success){
           wx.showToast({
             title:"注册成功",
-            icon:"none",
+            icon:"success",
             duration:3000
           });
           setTimeout (() => {
             wx.navigateBack({
               delta:1
             });
-          },3000);
+          },1500);
         }else{
           wx.showToast({
-            title:"注册失败",
+            title: res.data.message || "注册失败",
             icon:"none",
             duration: 3000
           });
@@ -73,8 +74,17 @@ Page({
           icon: "none",
           duration: 3000
         })
+      },
+      complete: function(){
+        that.setData({ loading: false });
       }
     });
+  },
+  togglePassword: function(){
+    this.setData({ showPassword: !this.data.showPassword });
+  },
+  goBack: function(){
+    wx.navigateBack({ delta: 1 });
   },
   usernameBlur: function(e){
     let username = e.detail.value;
@@ -89,20 +99,20 @@ Page({
     if(username === ""){
       this.setData({
         usernameTip: "用户名不能为空",
-        usernameTipColor:"red"
+        usernameTipColor:"#ff4444"
       });
       return false;
     }
     if(!flag){
       this.setData({
         usernameTip: "用户名由6-30位英文字母和数字组成",
-        usernameTipColor:"red"
+        usernameTipColor:"#ff4444"
       });
       return false;
     }
     this.setData({
       usernameTip:"用户名格式正确",
-      usernameTipColor:"green"
+      usernameTipColor:"#52c41a"
     })
     return true;
   },
@@ -110,7 +120,9 @@ Page({
     console.log("checkUsernameRepeat start ...");
     let that = this;
     wx.request({
-      url:"http://127.0.0.1:3000/checkUsername",
+      url: `${config.baseUrl}/checkUsername`,
+      method:"POST",
+      timeout: config.defaultTimeout,
       data:{
         username: username
       },
@@ -118,13 +130,13 @@ Page({
         if(res.data.success){
           that.setData({
           usernameTip:res.data.message,
-          usernameTipColor:"green",
+          usernameTipColor:"#52c41a",
           usernameRepeat: false
         });
         }else{
           that.setData({
           usernameTip:res.data.message,
-          usernameTipColor:"red",
+          usernameTipColor:"#ff4444",
           usernameRepeat: true
         });
         }
@@ -132,7 +144,7 @@ Page({
       fail: function(){
         that.setData({
           usernameTip:"服务器连接失败",
-          usernameTipColor:"red",
+          usernameTipColor:"#ff4444",
           usernameRepeat: true
         })
       },
@@ -152,20 +164,20 @@ Page({
     if(password === ""){
       this.setData({
         passwordTip: "密码不能为空",
-        passwordTipColor:"red"
+        passwordTipColor:"#ff4444"
             });
           return false;
     }
     if(!flag){
       this.setData({
-        passwordTip: "密码由6-30位的英文、数字和特色字符组成",
-        passwordTipColor:"red"
+        passwordTip: "密码由6-30位的英文、数字和特殊字符组成",
+        passwordTipColor:"#ff4444"
             });
           return false;
     }
     this.setData({
       passwordTip: "密码格式正确",
-      passwordTipColor:"green"
+      passwordTipColor:"#52c41a"
           });
       return true;
   },
@@ -178,20 +190,20 @@ Page({
     if(repassword ===""){
       this.setData({
         repasswordTip: "重复密码不能为空",
-        repasswordTipColor:"red"
+        repasswordTipColor:"#ff4444"
             });
         return false;
     }
     if(password !== repassword){
       this.setData({
         repasswordTip: "两次输入密码不一致",
-        repasswordTipColor:"red"
+        repasswordTipColor:"#ff4444"
             });
         return false;
     }
     this.setData({
       repasswordTip: "两次输入密码一致",
-      repasswordTipColor:"green"
+      repasswordTipColor:"#52c41a"
           });
           return true;
   }

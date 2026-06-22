@@ -1,16 +1,42 @@
 <!--index.wxml-->
-<scroll-view class="scrollarea" scroll-y type="list" style="background: linear-gradient(rgba(29, 29, 29, 0.6),rgba(60, 57, 57, 0.4)), url({{background}}); background-size: 100% 100%;">
-  <view class="container">
-    <form bindsubmit="login">
-      <input type="text" name="username" placeholder="请输入用户名" placeholder-class="placeholderStyle" bindblur="usernameBlur"/>
-      <view class="tip" style="color: {{usernameTipColor}};">{{usernameTip}}</view>
-      <input password="password" name="password" placeholder="请输入密码" placeholder-class="placeholderStyle" bindblur="passwordBlur"/>
-      <view class="tip"style="color: {{passwordTipColor}};">{{passwordTip}}</view>
-      <view class ="register_url" bind:tap="register">没有注册，请点击</view>
-      <view class="btn_area">
-        <button type="primary" form-type="submit">登录</button>
-        <button type="primary" form-type="reset">重置</button>
-      </view>
-    </form>
+<view class="auth-page">
+  <view class="auth-header">
+    <text class="auth-logo">🎨</text>
+    <text class="auth-title">AI 创作工具</text>
+    <text class="auth-desc">智能文案 · AI 绘画</text>
   </view>
-</scroll-view>
+
+  <view class="auth-card">
+    <view class="auth-card-title">登录</view>
+    <form bindsubmit="login">
+      <view class="input-group">
+        <text class="input-label">用户名</text>
+        <input type="text" name="username" placeholder="请输入用户名"
+               placeholder-class="input-placeholder"
+               bindblur="usernameBlur" class="auth-input" />
+        <view class="tip" style="color: {{usernameTipColor}};" wx:if="{{usernameTip}}">{{usernameTip}}</view>
+      </view>
+
+      <view class="input-group">
+        <text class="input-label">密码</text>
+        <view class="pwd-wrap">
+          <input password="{{!showPassword}}" name="password"
+                 placeholder="请输入密码" placeholder-class="input-placeholder"
+                 bindblur="passwordBlur" class="auth-input pwd-input" />
+          <text class="pwd-eye" bindtap="togglePassword">{{showPassword ? '🙈' : '👁️'}}</text>
+        </view>
+        <view class="tip" style="color: {{passwordTipColor}};" wx:if="{{passwordTip}}">{{passwordTip}}</view>
+      </view>
+
+      <button class="auth-btn" form-type="submit"
+              loading="{{loading}}" disabled="{{loading}}">
+        {{loading ? '登录中...' : '登 录'}}
+      </button>
+    </form>
+
+    <view class="auth-footer">
+      <text>还没有账号？</text>
+      <text class="auth-link" bindtap="register">立即注册</text>
+    </view>
+  </view>
+</view>

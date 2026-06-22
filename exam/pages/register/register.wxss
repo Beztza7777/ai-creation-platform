@@ -1,42 +1,130 @@
-/* pages/register/register.wxss */
-page {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-.scrollarea {
-  flex: 1;
-  overflow-y: hidden;
+/* exam/pages/register/register.wxss */
+
+/* 页面容器 */
+.auth-page {
+    min-height: 100vh;
+    background: var(--gradient);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 100rpx 40rpx 60rpx;
+    box-sizing: border-box;
 }
 
-.container{
-  display: flex;
-  flex-direction: column;
+/* 头部 */
+.auth-header {
+    text-align: center;
+    margin-bottom: 40rpx;
 }
-input{
-  border: 5rpx solid #ffffff;
-  width: 500rpx;
-  height: 80rpx;
-  margin: 0 auto;
-  border-radius: 20rpx;
-  margin-top: 100rpx;
-  text-align: center;
-  color: #ffffff;
+.auth-logo {
+    font-size: 80rpx;
+    display: block;
+    margin-bottom: var(--spacing-sm);
 }
-.placeholderStyle{
-  color: #ffffff;
+.auth-title {
+    font-size: 40rpx;
+    font-weight: bold;
+    color: var(--white);
+    display: block;
+    margin-bottom: 10rpx;
 }
-.tip{
-  width: 90%;
-  height: 80rpx;
-  margin: 0 auto;
-  text-align: center;
-  line-height: 80rpx;
-  font-weight: bold;
-  font-size: 34rpx;
+.auth-desc {
+    font-size: 26rpx;
+    color: rgba(255,255,255,0.8);
+    display: block;
 }
-.btn_area{
-  display: flex;
-  flex-direction: row;
-  margin-top: 200rpx;
+
+/* 卡片 */
+.auth-card {
+    width: 100%;
+    background: var(--white);
+    border-radius: 24rpx;
+    padding: 40rpx 40rpx;
+    box-shadow: var(--shadow-md);
+}
+.auth-card-title {
+    font-size: 36rpx;
+    font-weight: bold;
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 36rpx;
+}
+
+/* 输入组 */
+.input-group {
+    margin-bottom: 24rpx;
+}
+.input-label {
+    font-size: 26rpx;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 10rpx;
+}
+.auth-input {
+    height: 80rpx;
+    background: var(--bg);
+    border-radius: 14rpx;
+    padding: 0 var(--spacing-md);
+    font-size: var(--font-md);
+    color: var(--text-primary);
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* 密码框 */
+.pwd-wrap {
+    position: relative;
+}
+.pwd-input {
+    padding-right: 76rpx;
+}
+.pwd-eye {
+    position: absolute;
+    right: var(--spacing-md);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: var(--font-lg);
+    padding: var(--spacing-xs);
+}
+
+/* 提示文字 */
+.tip {
+    font-size: var(--font-sm);
+    margin-top: 6rpx;
+    padding-left: 6rpx;
+}
+
+/* 注册按钮 */
+.auth-btn {
+    width: 100%;
+    height: 84rpx;
+    margin-top: 36rpx;
+    background: var(--gradient);
+    color: var(--white);
+    font-size: var(--font-lg);
+    font-weight: bold;
+    border-radius: 42rpx;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.auth-btn:active {
+    opacity: 0.85;
+}
+.auth-btn[disabled] {
+    opacity: 0.5;
+}
+
+/* 底部链接 */
+.auth-footer {
+    text-align: center;
+    margin-top: var(--spacing-lg);
+    font-size: 26rpx;
+    color: var(--text-muted);
+}
+.auth-link {
+    color: var(--primary);
+    font-weight: bold;
+    margin-left: var(--spacing-xs);
 }

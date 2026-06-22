@@ -2,7 +2,6 @@
 const express = require("express");
 const router = express.Router();
 const db = require("./db");
-const crypto = require("crypto");
 const { chat, enhancePrompt, generateNegativePrompt, enhancePromptChinese } = require("./deepseek");
 const { generateImage: cloudGenerate, listImageModels, getRecommendedModel } = require("./siliconflow");
 const { getPromptLibrary, searchPrompts } = require("./prompts");
@@ -10,9 +9,10 @@ const fs = require("fs");
 const path = require("path");
 const https = require("https");
 const http = require("http");
+const { post: httpPost, get: httpGet } = require("./http-client");
+const { saveBase64Image } = require("./image-utils");
 
 const SD_API = "http://127.0.0.1:7860";
-const UNSPLASH_ACCESS_KEY = process.env.UNSPLASH_ACCESS_KEY || "";
 
 // 风格预设：不同风格的 SD 参数优化
 const STYLE_PRESETS = {
@@ -264,28 +264,22 @@ router.post("/image", async (req, res) => {
         console.log(`   调用 SD API | sampler: ${preset.sampler} | steps: ${preset.steps} | cfg: ${preset.cfg_scale}`);
         let sdData;
         try {
-            const sdResp = await fetch(`${SD_API}/sdapi/v1/txt2img`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    prompt: finalPrompt,
-                    negative_prompt: finalNegative,
-                    steps: preset.steps,
-                    width: 512,
-                    height: 512,
-                    cfg_scale: preset.cfg_scale,
-                    sampler_name: preset.sampler,
-                    batch_size: imgCount
-                }),
-                signal: AbortSignal.timeout(120000)  // SD 生成最多等 2 分钟
-            });
+            const sdResp = await httpPost(`${SD_API}/sdapi/v1/txt2img`, {
+                prompt: finalPrompt,
+                negative_prompt: finalNegative,
+                steps: preset.steps,
+                width: 512,
+                height: 512,
+                cfg_scale: preset.cfg_scale,
+                sampler_name: preset.sampler,
+                batch_size: imgCount
+            }, { timeout: 120000 });
 
             if (!sdResp.ok) {
-                const errText = await sdResp.text();
-                throw new Error(`SD API 返回 ${sdResp.status}: ${errText.substring(0, 200)}`);
+                throw new Error(`SD API 返回 ${sdResp.statusCode}: ${sdResp.body.substring(0, 200)}`);
             }
 
-            sdData = await sdResp.json();
+            sdData = sdResp.json();
         } catch (sdError) {
             console.error("   SD API 调用失败:", sdError.message);
             return res.status(500).json({
@@ -303,19 +297,9 @@ router.post("/image", async (req, res) => {
         // Step 4: 保存所有图片到文件和数据库
         const images = [];
         for (const img of sdData.images) {
-            const filename = `ws_${Date.now()}_${crypto.randomBytes(4).toString("hex")}.png`;
-            const filepath = path.join(__dirname, "public", "sd_images", filename);
-            const dir = path.dirname(filepath);
-            if (!fs.existsSync(dir)) {
-                fs.mkdirSync(dir, { recursive: true });
-            }
+            const imageUrl = saveBase64Image(img, "ws");
 
-            const base64Data = img.replace(/^data:image\/\w+;base64,/, "");
-            fs.writeFileSync(filepath, base64Data, "base64");
-
-            const imageUrl = `/sd_images/${filename}`;
-
-            // 写入数据库（存原始用户 prompt，负面提示词截断防止超长）
+            // 写入数据库
             const dbPrompt = (prompt || "").substring(0, 500);
             const dbNegative = (finalNegative || "").substring(0, 500);
             const [result] = await db.query(
@@ -545,15 +529,7 @@ router.post("/cloud-image", async (req, res) => {
                 continue;
             }
 
-            const filename = `ws_${Date.now()}_${crypto.randomBytes(4).toString("hex")}.png`;
-            const filepath = path.join(__dirname, "public", "sd_images", filename);
-            const dir = path.dirname(filepath);
-            if (!fs.existsSync(dir)) {
-                fs.mkdirSync(dir, { recursive: true });
-            }
-
-            fs.writeFileSync(filepath, base64Data, "base64");
-            const imageUrl = `/sd_images/${filename}`;
+            const imageUrl = saveBase64Image(base64Data, "ws");
 
             const dbPrompt = (prompt || "").substring(0, 500);
             const dbNegative = (finalNegative || "").substring(0, 500);
@@ -631,11 +607,12 @@ router.get("/prompts", (req, res) => {
     });
 });
 
-// ==================== 参考图搜索（Plan B: Unsplash） ====================
+// ==================== 参考图搜索（无需 API Key，直接抓取 Unsplash 公开页） ====================
 
 /**
  * GET /works/reference-images
- * 搜索参考图片
+ * 搜索参考图片（无需 API Key）
+ * 原理：抓取 Unsplash 搜索页 HTML（Next.js SSR），从内嵌的 __NEXT_DATA__ JSON 提取图片数据
  * Query: ?query=&page=1&per_page=10
  */
 router.get("/reference-images", async (req, res) => {
@@ -648,54 +625,113 @@ router.get("/reference-images", async (req, res) => {
             });
         }
 
-        if (!UNSPLASH_ACCESS_KEY) {
-            // 未配置 Unsplash Key，返回提示
-            return res.json({
-                success: true,
-                message: "参考图搜索需要配置 UNSPLASH_ACCESS_KEY",
-                data: {
-                    hint: "请前往 https://unsplash.com/developers 注册应用获取 Access Key，然后设置到 server/.env 的 UNSPLASH_ACCESS_KEY",
-                    results: []
-                }
-            });
-        }
+        const limit = Math.min(parseInt(per_page) || 10, 20);
 
-        const resp = await fetch(
-            `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&page=${page}&per_page=${Math.min(per_page, 20)}&orientation=landscape`,
-            {
-                headers: {
-                    "Authorization": `Client-ID ${UNSPLASH_ACCESS_KEY}`
-                },
-                signal: AbortSignal.timeout(10000)
-            }
-        );
+        console.log(`🔍 参考图搜索: "${query}" | 页: ${page}`);
+
+        // 抓取 Unsplash 公开搜索页面（无需 API Key）
+        const searchUrl = `https://unsplash.com/s/photos/${encodeURIComponent(query)}`;
+        const resp = await httpGet(searchUrl, {
+            headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+                "Sec-Fetch-Dest": "document",
+                "Sec-Fetch-Mode": "navigate"
+            },
+            timeout: 15000
+        });
 
         if (!resp.ok) {
-            throw new Error(`Unsplash API 返回 ${resp.status}`);
+            throw new Error(`Unsplash 返回 ${resp.statusCode}`);
         }
 
-        const data = await resp.json();
-        const results = (data.results || []).map(img => ({
-            id: img.id,
-            description: img.description || img.alt_description || "",
-            thumb: img.urls.thumb,
-            small: img.urls.small,
-            regular: img.urls.regular,
-            full: img.urls.full,
-            width: img.width,
-            height: img.height,
-            color: img.color,
-            photographer: img.user?.name || "",
-            photographer_url: img.user?.links?.html || "",
-            download_url: img.links?.download || ""
-        }));
+        const html = resp.body;
+        const results = [];
+        const seenIds = new Set();
+
+        // 方法 1: 从 Next.js __NEXT_DATA__ 提取结构化图片数据（最可靠）
+        const nextDataMatch = html.match(
+            /<script\s+id="__NEXT_DATA__"\s+type="application\/json"[^>]*>([\s\S]*?)<\/script>/i
+        );
+        if (nextDataMatch) {
+            try {
+                const nextData = JSON.parse(nextDataMatch[1]);
+
+                // 递归查找所有包含 urls 字段的对象（Unsplash 图片数据格式）
+                const findPhotos = (obj, depth) => {
+                    if (!obj || typeof obj !== "object" || depth > 12) return;
+                    if (Array.isArray(obj)) {
+                        for (const item of obj) findPhotos(item, depth + 1);
+                        return;
+                    }
+                    // 匹配 Unsplash 图片对象：有 id + urls（thumb/small/regular/full）
+                    if (obj.id && obj.urls && obj.urls.thumb && obj.urls.regular) {
+                        const id = String(obj.id);
+                        if (!seenIds.has(id) && results.length < limit) {
+                            seenIds.add(id);
+                            results.push({
+                                id,
+                                description: obj.description || obj.alt_description || "",
+                                thumb: obj.urls.thumb,
+                                small: obj.urls.small,
+                                regular: obj.urls.regular,
+                                full: obj.urls.full,
+                                width: obj.width || 1920,
+                                height: obj.height || 1280,
+                                color: obj.color || "#666666",
+                                photographer: obj.user?.name || "",
+                                photographer_url: obj.user?.links?.html || "",
+                                download_url: obj.links?.download || ""
+                            });
+                        }
+                        return;
+                    }
+                    // 继续递归
+                    for (const v of Object.values(obj)) findPhotos(v, depth + 1);
+                };
+                findPhotos(nextData, 0);
+            } catch (e) {
+                console.warn("   解析 __NEXT_DATA__ 失败:", e.message);
+            }
+        }
+
+        // 方法 2: 兜底——从 HTML 中用正则提取图片 CDN 链接
+        // Unsplash CDN URL 格式: https://images.unsplash.com/photo-{numeric_id}-{hash}
+        if (results.length === 0) {
+            console.log("   从 HTML 正则提取图片链接...");
+            const photoPattern = /https:\/\/images\.unsplash\.com\/photo-(\d+)-[a-f0-9]+/gi;
+            let match;
+            while ((match = photoPattern.exec(html)) !== null && results.length < limit) {
+                const photoId = match[1];
+                if (seenIds.has(photoId)) continue;
+                seenIds.add(photoId);
+
+                results.push({
+                    id: photoId,
+                    description: query,
+                    thumb: `https://images.unsplash.com/photo-${photoId}?w=200&fit=crop&q=80`,
+                    small: `https://images.unsplash.com/photo-${photoId}?w=400&fit=crop&q=80`,
+                    regular: `https://images.unsplash.com/photo-${photoId}?w=1080&fit=crop&q=80`,
+                    full: `https://images.unsplash.com/photo-${photoId}?fit=crop&q=80`,
+                    width: 1920,
+                    height: 1280,
+                    color: "#666666",
+                    photographer: "",
+                    photographer_url: "",
+                    download_url: `https://unsplash.com/photos/${photoId}/download?force=true`
+                });
+            }
+        }
+
+        console.log(`   ✅ 找到 ${results.length} 张参考图`);
 
         res.json({
             success: true,
             data: {
                 query,
-                total: data.total || 0,
-                total_pages: data.total_pages || 0,
+                total: results.length,
+                total_pages: 1,
                 results
             }
         });

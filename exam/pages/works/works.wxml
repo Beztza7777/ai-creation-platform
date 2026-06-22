@@ -1,15 +1,9 @@
 <!-- exam/pages/works/works.wxml -->
 <view class="page">
-    <view class="tab-bar">
-        <view class="tab-item {{tabIndex === index ? 'active' : ''}}"
-              wx:for="{{tabs}}" wx:key="index"
-              data-index="{{index}}" bindtap="switchTab">
-            {{item}}
-        </view>
-    </view>
+    <tab-bar tabs="{{tabs}}" activeIndex="{{tabIndex}}" bind:change="onTabChange"></tab-bar>
 
     <view class="list" wx:if="{{tabIndex === 0}}">
-        <view class="empty" wx:if="{{copyList.length === 0}}">
+        <view class="empty-state" wx:if="{{copyList.length === 0}}">
             <text>暂无文案作品</text>
         </view>
         <view class="card" wx:for="{{copyList}}" wx:key="id" data-item="{{item}}" bindtap="viewCopy">
@@ -25,7 +19,7 @@
     </view>
 
     <view class="list" wx:if="{{tabIndex === 1}}">
-        <view class="empty" wx:if="{{imageList.length === 0}}">
+        <view class="empty-state" wx:if="{{imageList.length === 0}}">
             <text>暂无图片作品</text>
         </view>
         <view class="card" wx:for="{{imageList}}" wx:key="id">

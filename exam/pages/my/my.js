@@ -1,4 +1,5 @@
 // exam/pages/my/my.js
+const config = require("../../config.js");
 Page({
     data: {
         user: null,
@@ -7,27 +8,39 @@ Page({
             image_count: 0,
             chat_count: 0,
             fav_count: 0
-        }
+        },
+        loading: false
     },
 
     onShow() {
         const user = wx.getStorageSync('user');
         if (!user) {
-            wx.switchTab({ url: '/pages/index/index' });
+            wx.reLaunch({ url: '/pages/index/index' });
             return;
         }
         this.setData({ user });
         this.loadStats();
     },
 
+    // 下拉刷新
+    onPullDownRefresh() {
+        this.loadStats();
+    },
+
     loadStats() {
+        this.setData({ loading: true });
         wx.request({
-            url: `http://127.0.0.1:3000/stats?user_id=${this.data.user.id}`,
+            url: `${config.baseUrl}/stats?user_id=${this.data.user.id}`,
             method: 'GET',
+            timeout: config.defaultTimeout,
             success: (res) => {
                 if (res.data.success) {
                     this.setData({ stats: res.data.data });
                 }
+            },
+            complete: () => {
+                this.setData({ loading: false });
+                wx.stopPullDownRefresh();
             }
         });
     },
@@ -49,7 +62,7 @@ Page({
             success: (res) => {
                 if (res.confirm) {
                     wx.removeStorageSync('user');
-                    wx.switchTab({ url: '/pages/index/index' });
+                    wx.reLaunch({ url: '/pages/index/index' });
                 }
             }
         });

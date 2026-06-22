@@ -1,15 +1,9 @@
 <!-- exam/pages/favorites/favorites.wxml -->
 <view class="page">
-    <view class="tab-bar">
-        <view class="tab-item {{tabIndex === index ? 'active' : ''}}"
-              wx:for="{{tabs}}" wx:key="index"
-              data-index="{{index}}" bindtap="switchTab">
-            {{item}}
-        </view>
-    </view>
+    <tab-bar tabs="{{tabs}}" activeIndex="{{tabIndex}}" bind:change="onTabChange"></tab-bar>
 
     <view class="list" wx:if="{{tabIndex === 0}}">
-        <view class="empty" wx:if="{{copyFavs.length === 0}}">
+        <view class="empty-state" wx:if="{{copyFavs.length === 0}}">
             <text>暂无收藏的文案</text>
         </view>
         <view class="card" wx:for="{{copyFavs}}" wx:key="favorite_id">
@@ -25,11 +19,11 @@
     </view>
 
     <view class="list" wx:if="{{tabIndex === 1}}">
-        <view class="empty" wx:if="{{imageFavs.length === 0}}">
+        <view class="empty-state" wx:if="{{imageFavs.length === 0}}">
             <text>暂无收藏的图片</text>
         </view>
         <view class="card" wx:for="{{imageFavs}}" wx:key="favorite_id">
-            <image src="http://127.0.0.1:3000{{item.image_url}}" mode="widthFix" class="card-img" />
+            <image src="{{item.localPath || item.image_url}}" mode="widthFix" class="card-img" />
             <text class="card-prompt">{{item.prompt}}</text>
             <view class="card-actions">
                 <text class="unfav-btn" data-id="{{item.favorite_id}}" data-type="image" bindtap="removeFav">取消收藏</text>

@@ -1,18 +1,13 @@
 // index.js
-const background = require("../../utils/background.js");
+const config = require("../../config.js");
 Page({
   data:{
-    background: "",
     usernameTip: "",
     passwordTip: "",
     usernameTipColor: "",
     passwordTipColor: "",
-    message:""
-  },
-  onShow: function(){
-    this.setData({
-      background : background.image
-    });
+    showPassword: false,
+    loading: false
   },
   login: function(e){
     console.log("login start...");
@@ -27,21 +22,24 @@ Page({
     if(username==""){
       this.setData({
         usernameTip:"请输入用户名",
-        usernameTipColor: "red"
+        usernameTipColor: "#ff4444"
       });
       return;
     }
     if(password==""){
       this.setData({
         passwordTip:"请输入密码",
-        passwordTipColor: "red"
+        passwordTipColor: "#ff4444"
       });
       return;
     }
 
+    this.setData({ loading: true });
+
     wx.request({
-      url:"http://127.0.0.1:3000/login",
-      method:"GET",
+      url: `${config.baseUrl}/login`,
+      method:"POST",
+      timeout: config.defaultTimeout,
       data:{
         username: username,
         password: password
@@ -68,15 +66,21 @@ Page({
           title: "服务器连接失败",
           icon: "none"
         });
+      },
+      complete: function(){
+        that.setData({ loading: false });
       }
     });
+  },
+  togglePassword: function(){
+    this.setData({ showPassword: !this.data.showPassword });
   },
   usernameBlur:function(e){
     let username = e.detail.value;
     if(username==""){
       this.setData({
         usernameTip:"请输入用户名",
-        usernameTipColor: "red"
+        usernameTipColor: "#ff4444"
       });
     }else{
       this.setData({
@@ -89,7 +93,7 @@ Page({
     if(password==""){
       this.setData({
         passwordTip:"请输入密码",
-        passwordTipColor: "red"
+        passwordTipColor: "#ff4444"
       });
     }else{
       this.setData({

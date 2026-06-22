@@ -3,6 +3,17 @@ const db = require("./db");
 
 async function init() {
     try {
+        // 用户表
+        await db.query(`
+            CREATE TABLE IF NOT EXISTS users (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                username VARCHAR(30) NOT NULL UNIQUE,
+                password VARCHAR(72) NOT NULL COMMENT 'bcrypt hash',
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        `);
+        console.log("users 表创建成功");
+
         // 文案作品表
         await db.query(`
             CREATE TABLE IF NOT EXISTS copyworks (
